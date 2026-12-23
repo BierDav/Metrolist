@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- tests/AppPages with NativeAOT, from the assemblies in KotlinDir. KotlinRoots is what AotRoots wrote for them. -->
+  <!-- tests/AppPages with NativeAOT, from the assemblies in KotlinDir. KotlinRoots is what AotRoots wrote for them, KotlinNames what Names wrote. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -11,6 +11,8 @@
   <ItemGroup>
     <Reference Include="$(KotlinDir)/*.dll" Private="true" />
     <RdXmlFile Include="$(KotlinRoots)" />
+    <RdXmlFile Include="$(KotlinNames)" />
+    <Compile Remove="Names/**" />
   </ItemGroup>
   <Target Name="PinILCompiler" BeforeTargets="ProcessFrameworkReferences">
     <ItemGroup>

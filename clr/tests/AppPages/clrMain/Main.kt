@@ -36,7 +36,8 @@ fun main(args: Array<String>) {
     val font = FontFamily(Font("page-fixture", ByteArray(bytes.size) { bytes[it].toByte() }))
     val chosen = args.drop(2)
     startApp()
-    for (warmup in listOf(true, false)) for (page in (scenes + moreScenes).filter { chosen.isEmpty() || it.name in chosen }) {
+    runBlocking { fillDatabase() }
+    for (warmup in listOf(true, false)) for (page in (scenes + moreScenes + dataScenes).filter { chosen.isEmpty() || it.name in chosen }) {
         val queue = FrameQueue()
         val host = ClrComposeHost(post = { queue.post(it) }, widthPx = WIDTH, heightPx = HEIGHT)
         val surface = Surface.makeRasterN32Premul(WIDTH, HEIGHT)
