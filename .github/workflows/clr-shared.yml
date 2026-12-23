@@ -58,7 +58,6 @@ jobs:
         if: steps.compile.outcome == 'success'
         working-directory: clr
         run: |
-          export METROLIST_DATA="$PWD/artifacts/shared-clr-data"
           python3 eng/run-tests.py artifacts/SharedTests-clr.jsonl --cwd ../shared --jobs 4 -- dotnet "$PWD/artifacts/out/SharedTests/SharedTests.dll"
       - name: Compile the pages and draw them
         id: pages
@@ -71,10 +70,10 @@ jobs:
           cp -R ../shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources "$resources/composeResources/com.metrolist.shared.generated.resources"
           gh release download ci-clr-native-desktop -R BierDav/skiko -p libskiko-linux-x64.so -O artifacts/out/AppPages/libskiko.so
           sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core > /dev/null
-          export COMPOSE_RESOURCES_DIR="$PWD/$resources" METROLIST_DATA="$PWD/artifacts/pages-clr-data"
+          export COMPOSE_RESOURCES_DIR="$PWD/$resources"
           code=0
           for scene in queue playlist statistics search; do
-            timeout 120 dotnet artifacts/out/AppPages/AppPages.dll /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/app-pages "$scene" > "artifacts/app-pages/$scene-clr.txt" 2>&1 || { echo "$scene: exit $?"; code=1; }
+            timeout 120 eng/isolated.py -- dotnet artifacts/out/AppPages/AppPages.dll /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/app-pages "$scene" > "artifacts/app-pages/$scene-clr.txt" 2>&1 || { echo "$scene: exit $?"; code=1; }
             head -60 "artifacts/app-pages/$scene-clr.txt" | cut -c1-300
           done
           exit $code

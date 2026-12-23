@@ -16,6 +16,6 @@ if [[ ${1:-} != --run ]]; then
 else
     shift
 fi
-exec python3 eng/run-tests.py artifacts/SharedTests-jvm.jsonl --cwd ../shared "$@" -- "$PWD/eng/isolated-java.sh" \
+exec python3 eng/run-tests.py artifacts/SharedTests-jvm.jsonl --cwd ../shared "$@" -- java \
     -ea --enable-native-access=ALL-UNNAMED -Djava.awt.headless=true -Dio.ktor.development=true \
     -cp "$PWD/$dest/runner.jar:$(cat artifacts/shared-classpath.txt)" suite.MainKt

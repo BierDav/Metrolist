@@ -35,8 +35,8 @@ git submodule update --init metroproto
     :shared:generateRoomMigrationTestSchemas :shared:generateOpusTestFixture :shared:kspKotlinIosSimulatorArm64
 ```
 
-Start Metrolist's JVM code only through `eng/isolated-java.sh`, as every script here does. The desktop classes otherwise read and write the
-profile of a Metrolist that is installed on the same computer.
+Start Metrolist's code only through `eng/isolated.py`, as every script here does; `eng/run-tests.py` does it by itself. The desktop classes otherwise read
+and write the profile of a Metrolist that is installed on the same computer, and its sign-in data. Never run Gradle's own test tasks on such a computer.
 
 ## Results
 

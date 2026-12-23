@@ -12,4 +12,4 @@ case "$2" in
     *) echo "Pass the Skiko native library as the second argument." >&2; exit 1 ;;
 esac
 export COMPOSE_RESOURCES_DIR="$PWD/../shared/build/processedResources/desktop/main"
-exec dotnet "$dest/Pages.dll" "$1" artifacts/pages
+exec eng/isolated.py -- dotnet "$dest/Pages.dll" "$1" artifacts/pages

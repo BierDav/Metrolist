@@ -80,7 +80,7 @@ def jvm(name):
     if r.returncode: print(f"{name}: kotlinc failed\n" + "\n".join(l for l in (r.stdout + r.stderr).splitlines() if "error:" in l)[:3000]); return False
     print(f"{name} JVM: ", end="", flush=True)
     kotlin = [str(lib / "kotlin-stdlib.jar"), str(lib / "kotlin-reflect.jar")]
-    return subprocess.run([sys.executable, "eng/run-tests.py", f"artifacts/{name}-jvm.jsonl", "--jobs", str(s.get("jobs", 3)), *where(s), "--", str(CLR / "eng/isolated-java.sh"), "-cp", ":".join(str(Path(j).absolute()) for j in [out, *jars, *kotlin]), "suite.MainKt"]).returncode == 0
+    return subprocess.run([sys.executable, "eng/run-tests.py", f"artifacts/{name}-jvm.jsonl", "--jobs", str(s.get("jobs", 3)), *where(s), "--", "java", "-cp", ":".join(str(Path(j).absolute()) for j in [out, *jars, *kotlin]), "suite.MainKt"]).returncode == 0
 def clr(name):
     Path(f"artifacts/{name}-clr.jsonl").unlink(missing_ok=True)
     if subprocess.run(["eng/build.sh", f"artifacts/suites/{name}"]).returncode: return False
