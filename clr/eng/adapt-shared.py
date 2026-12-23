@@ -39,6 +39,13 @@ CHANGES = {
     # DotKt 91: rememberSerializable has overloads with a vararg, in another assembly.
     COMMON + "ui/navigation/NavigationState.kt": [
         ("import androidx.compose.runtime.saveable.rememberSerializable", "import com.metrolist.shared.utils.rememberSerializable")],
+    # DotKt 91: so has produceState, for five keys and more.
+    COMMON + "ui/player/PlayerProgressSlider.kt": [
+        ("import androidx.compose.runtime.produceState\n", "import com.metrolist.shared.utils.produceKeyedState\n"),
+        ("        produceState(\n", "        produceKeyedState(\n"), ("return@produceState", "return@produceKeyedState")],
+    COMMON + "ui/player/PlayerTrackPresentation.kt": [
+        ("import androidx.compose.runtime.produceState\n", "import com.metrolist.shared.utils.produceKeyedState\n"),
+        ("by produceState(", "by produceKeyedState(")],
     # DotKt 67: a local function in a `for` loop.
     COMMON + "equalizer/EqualizerProfiles.kt": [("        fun after(key: String) =\n            tokens", "        val after = { key: String ->\n            tokens"),
         ("?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n", "?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n        }\n")],
@@ -68,6 +75,20 @@ internal fun <T> LazyListScope.itemsIndexed(
         contentType = { index -> contentType(index, items[index]) },
     ) { index -> itemContent(index, items[index]) }
 }
+""", "ProduceKeyedState.kt": """package com.metrolist.shared.utils
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProduceStateScope
+import androidx.compose.runtime.State
+import androidx.compose.runtime.produceState
+
+// DotKt 91. The producer starts again when a key changes, because two lists are equal when their elements are.
+@Composable
+internal fun <T> produceKeyedState(
+    initialValue: T,
+    vararg keys: Any?,
+    producer: suspend ProduceStateScope<T>.() -> Unit,
+): State<T> = produceState(initialValue, keys.toList(), producer)
 """, "RememberSerializable.kt": """package com.metrolist.shared.utils
 
 import androidx.compose.runtime.Composable

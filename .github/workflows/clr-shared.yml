@@ -122,7 +122,7 @@ jobs:
           git clone -q --depth 1 -b probe/list-refusals https://github.com/BierDav/dotkt.git "$RUNNER_TEMP/dotkt"
           (cd "$RUNNER_TEMP/dotkt" && dotnet build toolchain/bir2cir/bir2cir.csproj -c Release -o "$RUNNER_TEMP/bir2cir" -v q | tail -3)
           DOTKT_LIST_REFUSALS=1 DotKtBir2Cir="$RUNNER_TEMP/bir2cir/bir2cir.dll" eng/build.sh tests/SharedTests || true
-          grep -E 'REFUSED|bir2cir: bir2cir:|error' artifacts/logs/SharedTests.log | sort -u > artifacts/logs/refusals.txt || true
+          grep -E 'REFUSED|bir2cir: |ilemit: |error ' artifacts/logs/SharedTests.log | grep -vE 'warning|collapse|lowered' | sort -u > artifacts/logs/refusals.txt || true
           cut -c1-600 artifacts/logs/refusals.txt
           ! grep -q REFUSED artifacts/logs/refusals.txt
       - uses: actions/upload-artifact@v4
