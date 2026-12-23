@@ -1,0 +1,13 @@
+<Project>
+  <!-- Compose for .NET with its compiler plugin, which the runtime's package brings along. -->
+  <PropertyGroup><ComposePort>*-*</ComposePort></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="0.2.0-*" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Material3" Version="$(ComposePort)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Animation" Version="$(ComposePort)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Foundation" Version="$(ComposePort)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Ui" Version="$(ComposePort)" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>

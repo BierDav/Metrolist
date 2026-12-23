@@ -1,0 +1,13 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- MaterialKolor 6.1.0: utilities, core and material3. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Metro.MaterialKolor</AssemblyName>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform </DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(ClrRoot)external/maven/material-color-utilities/commonMain/**/*.kt;$(ClrRoot)external/maven/material-kolor-core/commonMain/**/*.kt;$(ClrRoot)external/maven/colormath/commonMain/**/*.kt;$(ClrRoot)external/maven/material-kolor-material3/commonMain/**/*.kt;commonMain/**/*.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+  </ItemGroup>
+  <Import Project="../../eng/Compose.targets" />
+</Project>

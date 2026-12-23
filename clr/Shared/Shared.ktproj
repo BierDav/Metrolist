@@ -1,0 +1,36 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Metrolist's shared module: commonMain and skikoMain unchanged (eng/adapt-shared.py: copies with workarounds), clrMain/ for the platform.
+       Needs what Metrolist's own build generates: see README.md. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Metrolist.Shared</AssemblyName>
+    <Src>$(ClrRoot)../shared/src/</Src>
+    <Gen>$(ClrRoot)../shared/build/generated/</Gen>
+    <Res>$(Gen)compose/resourceGenerator/kotlin/</Res>
+    <DotKtKotcOptions>-Xexpect-actual-classes -XXLanguage:+UnnamedLocalVariables -opt-in=org.jetbrains.compose.resources.InternalResourceApi -opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=androidx.compose.ui.ExperimentalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(Src)commonMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(Gen)source/config/main/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(Res)commonResClass/**/*.kt;$(Res)commonMainResourceAccessors/**/*.kt;$(Res)commonMainResourceCollectors/**/*.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+    <KotlinCompile Include="$(Src)skikoMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(Res)desktopMainResourceCollectors/**/*.kt" />
+    <KotlinCompile Include="$(Gen)ksp/iosSimulatorArm64/iosSimulatorArm64Main/kotlin/**/*.kt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../InnerTubeX/InnerTubeX.ktproj" />
+    <ProjectReference Include="../support/KtorExtras/KtorExtras.ktproj" />
+    <ProjectReference Include="../support/Text/Text.csproj" />
+    <ProjectReference Include="../libs/DateTime/DateTime.ktproj;../libs/Settings/Settings.ktproj;../libs/Glyphmind/Glyphmind.ktproj;../libs/Kaml/Kaml.ktproj" />
+    <ProjectReference Include="../libs/MaterialKolor/MaterialKolor.ktproj;../libs/Reorderable/Reorderable.ktproj;../libs/Swipe/Swipe.ktproj;../libs/Shimmer/Shimmer.ktproj;../libs/MarkdownRenderer/MarkdownRenderer.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Room3.Runtime;DotKtX.AndroidX.Room3.Common" Version="[3.0.3-dotkt.0.2.0-bierdav.2]" />
+    <PackageReference Include="DotKtX.AndroidX.Sqlite;DotKtX.AndroidX.Sqlite.Async;DotKtX.AndroidX.Sqlite.Bundled" Version="[2.7.1-dotkt.0.2.0-bierdav.2]" />
+    <PackageReference Include="DotKtX.JetBrains.Compose.Components.Resources;DotKtX.AndroidX.Compose.Material3.Adaptive;DotKtX.AndroidX.Compose.Material3.Adaptive.NavigationSuite" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime.Saveable;DotKtX.AndroidX.NavigationEvent;DotKtX.AndroidX.NavigationEvent.Compose;DotKtX.AndroidX.Navigation3.Runtime;DotKtX.AndroidX.SavedState;DotKtX.AndroidX.SavedState.Compose" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Lifecycle.Runtime;DotKtX.AndroidX.Lifecycle.Runtime.Compose;DotKtX.AndroidX.Graphics.Shapes;DotKtX.AndroidX.Window.Core;DotKtX.JetBrains.Skiko" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Coil3;DotKtX.Coil3.Compose;DotKtX.Coil3.Network;DotKtX.Koin.Core;DotKtX.Okio" Version="$(PortVersion)" />
+  </ItemGroup>
+  <Import Project="../eng/Ports.targets" />
+  <Import Project="../eng/Compose.targets" />
+</Project>

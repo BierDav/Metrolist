@@ -1,0 +1,15 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- kaml 0.104.0. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Metro.Kaml</AssemblyName>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform </DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(ClrRoot)external/maven/kaml/commonMain/**/*.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+    <ProjectReference Include="../SnakeYaml/SnakeYaml.ktproj" />
+    <PackageReference Include="DotKtX.Serialization.Core" Version="$(DotKtXSerializationVersion)" />
+    <PackageReference Include="DotKtX.Okio" Version="$(PortVersion)" />
+  </ItemGroup>
+</Project>
