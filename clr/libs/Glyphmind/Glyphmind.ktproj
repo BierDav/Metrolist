@@ -6,10 +6,10 @@
     <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform </DotKtKotcOptions>
   </PropertyGroup>
   <ItemGroup>
-    <DotKtCommon Include="$(ClrRoot)external/glyphmind/src/commonMain/kotlin/**/*.kt" Exclude="$(ClrRoot)external/glyphmind/src/commonMain/kotlin/meow/nyx/glyphmind/HangulRomanizer.kt" />
+    <DotKtCommon Include="$(ClrRoot)external/glyphmind-0.2.0/src/commonMain/kotlin/**/*.kt" Exclude="$(ClrRoot)external/glyphmind-0.2.0/src/commonMain/kotlin/meow/nyx/glyphmind/HangulRomanizer.kt" />
     <KotlinCompile Include="@(DotKtCommon)" />
-    <DotKtCommon Include="$(ClrRoot)artifacts/adapted/Glyphmind/HangulRomanizer.kt" />
-    <KotlinCompile Include="$(ClrRoot)artifacts/adapted/Glyphmind/HangulRomanizer.kt" />
+    <DotKtCommon Include="$(ClrRoot)artifacts/adapted/glyphmind-0.2.0/HangulRomanizer.kt" />
+    <KotlinCompile Include="$(ClrRoot)artifacts/adapted/glyphmind-0.2.0/HangulRomanizer.kt" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.Kotlinx.Io" Version="$(PortVersion)" />
     <PackageReference Include="DotKtX.Kotlinx.Io.Bytestring" Version="$(PortVersion)" />

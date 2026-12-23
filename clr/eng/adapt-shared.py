@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Writes changed copies of files of Metrolist's shared module to artifacts/adapted/Shared/, and Adapted.targets, which puts them in the originals'
+place. Each change names its reason: a bug of DotKt (the number in tests/retest/README.md of BierDav/dotkt, branch clr/retest-0.9.41) or a
+difference of .NET. It fails when the text it replaces is gone."""
+import os, sys
+from pathlib import Path
+CLR = Path(__file__).resolve().parent.parent; os.chdir(CLR)
+SRC = "../shared/src/"; COMMON = SRC + "commonMain/kotlin/com/metrolist/shared/"
+CHANGES = {
+    # Not a bug: String.hashCode() is another number in every .NET process, and these are stored or pick a shape. The app needs this on .NET.
+    COMMON + "repository/LyricsRepository.kt": [
+        ('translationLines.joinToString("\\n").hashCode()', 'translationLines.joinToString("\\n").stableHash()'),
+        ("Settings.shared.lyricsAiSystemPrompt\n                .hashCode()", "Settings.shared.lyricsAiSystemPrompt\n                .stableHash()"),
+        ("\nimport com.metrolist.shared.utils.", "\nimport com.metrolist.shared.utils.stableHash\nimport com.metrolist.shared.utils.", None)],
+    COMMON + "ui/utils/ShapeUtils.kt": [("seed.hashCode()", "com.metrolist.shared.utils.StableHash.of(seed)")],
+    # DotKt 67: a local function in a `for` loop.
+    COMMON + "equalizer/EqualizerProfiles.kt": [("        fun after(key: String) =\n            tokens", "        val after = { key: String ->\n            tokens"),
+        ("?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n", "?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n        }\n")],
+    COMMON + "ui/components/ArtworkTextureBlur.kt": [("        fun channel(index: Int): Int = if (alpha == 0) 0 else (channels[index][i] * 255f / channels[0][i]).roundToInt().coerceIn(0, 255)",
+        "        val channel = { index: Int -> if (alpha == 0) 0 else (channels[index][i] * 255f / channels[0][i]).roundToInt().coerceIn(0, 255) }")],
+}
+ADDED = {"StableHash.kt": '''package com.metrolist.shared.utils
+
+/** The number that String.hashCode() gives on the JVM and on iOS. */
+internal fun String.stableHash(): Int = fold(0) { hash, char -> 31 * hash + char.code }
+
+internal object StableHash {
+    fun of(text: String): Int = text.stableHash()
+}
+'''}
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists() or path.read_text() != text: path.write_text(text)
+out = Path("artifacts/adapted/Shared"); items = {"DotKtCommon": [], "KotlinCompile": []}
+for source, changes in CHANGES.items():
+    text = Path(source).read_text()
+    for old, new, *count in changes:
+        n = text.count(old); wanted = (count or [1])[0]
+        assert n == wanted if wanted else n, f"{source}: {old!r} is there {n} times"
+        text = text.replace(old, new, 1 if wanted is None else -1)
+    target = out / source.removeprefix(SRC); write(target, text)
+    items["DotKtCommon" if "/commonMain/" in source else "KotlinCompile"].append((source, target))
+for name, text in ADDED.items(): write(out / name, text); items["DotKtCommon"].append((None, out / name))
+def group(kind):
+    lines = "".join((f'    <{kind} Remove="$(ClrRoot){s}" />\n' if s else "") + f'    <{kind} Include="$(ClrRoot){t}" />\n' for s, t in items[kind])
+    return f"<Project>\n  <!-- Written by eng/adapt-shared.py. -->\n  <ItemGroup>\n{lines}  </ItemGroup>\n</Project>\n"
+write(out / "Common.targets", group("DotKtCommon")); write(out / "Platform.targets", group("KotlinCompile"))
+print(len(CHANGES), "changed files,", len(ADDED), "added")

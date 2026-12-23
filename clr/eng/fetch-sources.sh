@@ -15,6 +15,10 @@ fetch kotlinx.coroutines Kotlin/kotlinx.coroutines 8564f65764d3d05893cec026c6e94
 # The libraries of suites.json, unchanged; their workarounds are in suites.json.
 fetch settings russhwolf/multiplatform-settings a52f0a160f37b4cf02823968c8dccadb505349f4 &
 fetch immutable Kotlin/kotlinx.collections.immutable 9f961e4dd419dff58ffea164dd41ebba68acc8d6 &
+# The app itself uses 0.2.0, the suite a later commit.
+fetch glyphmind-0.2.0 nyxiereal/glyphmind dd5a198a7e70db74fab50ce94318accd3f6a8605 src &
+fetch datetime BierDav/kotlinx-datetime 94aeb54295266e40f0c2a1d6252377de2dafa210 &
+fetch kaml charleskorn/kaml 35772b44924339721eec365b2ca579f998cf13a3 &
 fetch glyphmind nyxiereal/glyphmind 63b11fe87a417983d52fd268c4b5c95acaf58dee &
 wait
 # glyphmind's tests read the dictionaries from build/dict-packs.

@@ -34,6 +34,9 @@ private fun kotlinx.coroutines.CoroutineScope.emitCancel(source: MutableInteract
     launch { source?.emit(DragInteraction.Cancel(start)) }
 }
 """),
+    # DotKt 68: `nullableChar in 'a'..'b'` compares a boxed Char.
+    "external/glyphmind-0.2.0/src/commonMain/kotlin/meow/nyx/glyphmind/HangulRomanizer.kt": ("glyphmind-0.2.0/HangulRomanizer.kt", [
+        ("text.getOrNull(index) in", "(text.getOrNull(index) ?: '\\u0000') in", 2)]),
     # Not a bug: String.toLowerCase() is an error since Kotlin 2.1.
     **{f"external/maven/markdown/commonMain/org/intellij/markdown/{f}": ("markdown/" + f.rsplit("/", 1)[1], [("tagName.toLowerCase()", "tagName.lowercase()")])
        for f in ("lexer/_MarkdownLexer.kt", "flavours/space/lexer/_SFMLexer.kt", "flavours/gfm/lexer/_GFMLexer.kt")},

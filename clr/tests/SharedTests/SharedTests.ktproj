@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- The tests of Metrolist's shared module that need nothing from Java, and tests/SharedTests/*.kt. eng/shared-tests.py writes the list. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SharedTests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="*.kt;java/*.kt;$(ClrRoot)artifacts/generated/SharedModuleTests/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)support/runner/common/*.kt;$(ClrRoot)support/runner/clr/*.kt" />
+    <ProjectReference Include="$(ClrRoot)support/KotlinTest/KotlinTest.ktproj;$(ClrRoot)support/CoroutinesTest/CoroutinesTest.ktproj" />
+  </ItemGroup>
+  <Import Project="$(ClrRoot)artifacts/generated/SharedModuleTests/Tests.targets" />
+  <Import Project="$(ClrRoot)Shared/Shared.targets" />
+</Project>

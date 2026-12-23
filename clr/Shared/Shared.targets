@@ -1,0 +1,46 @@
+<Project>
+  <!-- Metrolist's shared module: commonMain and skikoMain unchanged (eng/adapt-shared.py: copies with workarounds), clrMain/ for the platform.
+       Needs what Metrolist's own build generates: see README.md. Imported by the library and by its tests, which read internal declarations. -->
+  <PropertyGroup>
+    <Src>$(ClrRoot)../shared/src/</Src>
+    <Gen>$(ClrRoot)../shared/build/generated/</Gen>
+    <Res>$(Gen)compose/resourceGenerator/kotlin/</Res>
+    <DotKtKotcOptions>-Xexpect-actual-classes -XXLanguage:+UnnamedLocalVariables -opt-in=org.jetbrains.compose.resources.InternalResourceApi -opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=androidx.compose.ui.ExperimentalComposeUiApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(Src)commonMain/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(Gen)source/config/main/kotlin/**/*.kt" />
+    <DotKtCommon Include="$(Res)commonResClass/**/*.kt;$(Res)commonMainResourceAccessors/**/*.kt;$(Res)commonMainResourceCollectors/**/*.kt" />
+  </ItemGroup>
+  <Import Project="$(ClrRoot)artifacts/adapted/Shared/Common.targets" />
+  <ItemGroup>
+    <KotlinCompile Include="@(DotKtCommon)" />
+    <KotlinCompile Include="$(Src)skikoMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(Res)desktopMainResourceCollectors/**/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)Shared/clrMain/**/*.kt" />
+    <!-- Files of the other platforms that need nothing from them. -->
+    <_Ios Include="playback/VideoPlayer;remoteapi/RemoteApiServer;ui/utils/BlurCompat;ui/utils/ArtworkBlur;ui/utils/Clipboard;ui/components/TrackMarquee;listentogether/network/ListenTogetherMessageCodec;youtube/extraction/models/ProgressiveAudio" />
+    <_Desktop Include="utils/Logger;utils/BlockScreenshots;ui/components/lyrics/LyricsDisplaySync;ui/haptics/HapticFeedback" />
+    <_Jvm Include="ui/mobile/MobileAnimatedCoverVideo;ui/mobile/MobileMusicVideoSurface;ui/settings/IosAppIcons;ui/settings/IosSettingsHost" />
+    <KotlinCompile Include="@(_Ios->'$(Src)iosMain/kotlin/com/metrolist/shared/%(Identity).ios.kt')" />
+    <KotlinCompile Include="@(_Desktop->'$(Src)desktopMain/kotlin/com/metrolist/shared/%(Identity).desktop.kt')" />
+    <KotlinCompile Include="@(_Jvm->'$(Src)jvmSharedMain/kotlin/com/metrolist/shared/%(Identity).jvm.kt')" />
+    <KotlinCompile Include="$(Gen)ksp/iosSimulatorArm64/iosSimulatorArm64Main/kotlin/**/*.kt" />
+  </ItemGroup>
+  <Import Project="$(ClrRoot)artifacts/adapted/Shared/Platform.targets" />
+  <ItemGroup>
+    <ProjectReference Include="$(ClrRoot)InnerTubeX/InnerTubeX.ktproj" />
+    <ProjectReference Include="$(ClrRoot)support/KtorExtras/KtorExtras.ktproj" />
+    <ProjectReference Include="$(ClrRoot)support/Text/Text.csproj;$(ClrRoot)support/Platform/Platform.csproj;$(ClrRoot)support/Stubs/Stubs.ktproj" />
+    <ProjectReference Include="$(ClrRoot)libs/DateTime/DateTime.ktproj;$(ClrRoot)libs/Settings/Settings.ktproj;$(ClrRoot)libs/Glyphmind/Glyphmind.ktproj;$(ClrRoot)libs/Kaml/Kaml.ktproj" />
+    <ProjectReference Include="$(ClrRoot)libs/MaterialKolor/MaterialKolor.ktproj;$(ClrRoot)libs/Reorderable/Reorderable.ktproj;$(ClrRoot)libs/Swipe/Swipe.ktproj;$(ClrRoot)libs/Shimmer/Shimmer.ktproj;$(ClrRoot)libs/MarkdownRenderer/MarkdownRenderer.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Room3.Runtime;DotKtX.AndroidX.Room3.Common" Version="[3.0.3-dotkt.0.2.0-bierdav.2]" />
+    <PackageReference Include="DotKtX.AndroidX.Sqlite;DotKtX.AndroidX.Sqlite.Async;DotKtX.AndroidX.Sqlite.Bundled" Version="[2.7.1-dotkt.0.2.0-bierdav.2]" />
+    <PackageReference Include="DotKtX.JetBrains.Compose.Components.Resources;DotKtX.AndroidX.Compose.Material3.Adaptive;DotKtX.AndroidX.Compose.Material3.Adaptive.NavigationSuite" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime.Saveable;DotKtX.AndroidX.NavigationEvent;DotKtX.AndroidX.NavigationEvent.Compose;DotKtX.AndroidX.Navigation3.Runtime;DotKtX.AndroidX.SavedState;DotKtX.AndroidX.SavedState.Compose" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Lifecycle.Runtime;DotKtX.AndroidX.Lifecycle.Runtime.Compose;DotKtX.AndroidX.Graphics.Shapes;DotKtX.AndroidX.Window.Core;DotKtX.JetBrains.Skiko" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Coil3;DotKtX.Coil3.Compose;DotKtX.Coil3.Network;DotKtX.Koin.Core;DotKtX.Okio" Version="$(PortVersion)" />
+  </ItemGroup>
+  <Import Project="$(ClrRoot)eng/Ports.targets" />
+  <Import Project="$(ClrRoot)eng/Compose.targets" />
+</Project>
