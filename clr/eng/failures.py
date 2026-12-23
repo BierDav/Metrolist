@@ -7,7 +7,19 @@ known = dict(l.split(": ", 1) for l in open(sys.argv[3]).read().splitlines() if 
 found, new = set(), 0
 for n, j in jvm.items():
     c = clr.get(n, {"result": "MISSING", "text": ""})
-    if c["result"] == j["result"]: continue
+    if c["result"] == j["result"]:
+        if j["result"] == "PASS" and ".ReplayTest." in n:
+            def replay(row):
+                return [line for line in row["output"].splitlines() if line.startswith("##REPLAY ")]
+            expected, actual = replay(j), replay(c)
+            if not expected or actual != expected:
+                a, b = "\n".join(expected), "\n".join(actual)
+                i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+                print(f"{n}: replay differs at character {i}, JVM {len(a)}, CLR {len(b)} characters")
+                found.add(n); new += 1
+            else:
+                print(f"{n}: {len(expected)} matching records ({sum(len(line.encode()) for line in expected)} bytes)")
+        continue
     lines = c["text"].splitlines()
     causes = [i for i, l in enumerate(lines) if l.startswith("Caused by: ")]
     at = causes[-1] if causes else 0
