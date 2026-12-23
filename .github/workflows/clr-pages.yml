@@ -28,7 +28,11 @@ jobs:
           check-latest: true
       - name: Generate the app's resource accessors and catalogs
         run: |
-          ./gradlew --no-daemon :shared:generateComposeResClass :shared:generateResourceAccessorsForCommonMain :shared:desktopProcessResources
+          ./gradlew --no-daemon :shared:generateComposeResClass :shared:generateResourceAccessorsForCommonMain
+          # The desktop processing task also builds FFmpeg. These are the same catalogs it copies.
+          dest=shared/build/processedResources/desktop/main/composeResources
+          mkdir -p "$dest"
+          cp -R shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources "$dest/com.metrolist.shared.generated.resources"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
