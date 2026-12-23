@@ -44,16 +44,6 @@ jobs:
         id: compile
         working-directory: clr
         run: eng/build.sh tests/SharedTests
-      - name: List everything that stops the lowering
-        if: failure() && steps.compile.outcome == 'failure'
-        working-directory: clr
-        run: |
-          rsp=artifacts/obj/SharedTests/Release/net10.0/dotkt-bir2cir.rsp
-          tail -40 artifacts/logs/SharedTests.log | cut -c1-1500
-          test -f "$rsp" || exit 1
-          git clone -q --depth 1 -b probe/list-refusals https://github.com/BierDav/dotkt.git "$RUNNER_TEMP/dotkt"
-          (cd "$RUNNER_TEMP/dotkt" && dotnet build toolchain/bir2cir/bir2cir.csproj -c Release -o "$RUNNER_TEMP/bir2cir" -v q | tail -3)
-          DOTKT_LIST_REFUSALS=1 dotnet "$RUNNER_TEMP/bir2cir/bir2cir.dll" "@$rsp" 2>&1 | grep -v collapse | tee artifacts/logs/refusals.txt | cut -c1-600
       - name: Run the tests
         if: steps.compile.outcome == 'success'
         working-directory: clr
@@ -95,3 +85,48 @@ jobs:
           path: |
             clr/artifacts/out/SharedTests
             clr/artifacts/out/AppPages
+  # The same compile with a DotKt that names everything it refuses instead of stopping at the first. It runs beside the real one, because each takes 18 minutes.
+  refusals:
+    if: github.repository == 'BierDav/Metrolist'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch what the app's Gradle build generates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Made on a Mac, because Room's code for a native target needs the iOS part of the build. README.md names the tasks.
+          gh release download ci-clr-generated -R BierDav/Metrolist -p generated-14.2.0.tar.gz -D "$RUNNER_TEMP"
+          echo "c13ad582bc89eab38ab4458cfef2f312b5f9c42bd4892310d97d9bae6aedd361  $RUNNER_TEMP/generated-14.2.0.tar.gz" | sha256sum -c
+          mkdir -p shared/build/generated && tar -xzf "$RUNNER_TEMP/generated-14.2.0.tar.gz" -C shared/build/generated
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Fetch build 6, the ports and the libraries' sources
+        working-directory: clr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: eng/setup.sh
+      - name: List what DotKt refuses
+        working-directory: clr
+        run: |
+          git clone -q --depth 1 -b probe/list-refusals https://github.com/BierDav/dotkt.git "$RUNNER_TEMP/dotkt"
+          (cd "$RUNNER_TEMP/dotkt" && dotnet build toolchain/bir2cir/bir2cir.csproj -c Release -o "$RUNNER_TEMP/bir2cir" -v q | tail -3)
+          DOTKT_LIST_REFUSALS=1 DotKtBir2Cir="$RUNNER_TEMP/bir2cir/bir2cir.dll" eng/build.sh tests/SharedTests || true
+          grep -E 'REFUSED|bir2cir: bir2cir:|error' artifacts/logs/SharedTests.log | sort -u > artifacts/logs/refusals.txt || true
+          cut -c1-600 artifacts/logs/refusals.txt
+          ! grep -q REFUSED artifacts/logs/refusals.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refusals
+          path: clr/artifacts/logs

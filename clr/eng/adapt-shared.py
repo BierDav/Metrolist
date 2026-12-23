@@ -30,8 +30,15 @@ CHANGES = {
     }
 
     fun syncInput() {""")],
-    # DotKt 89: a bound function reference in the argument of the crossinline onDispose.
-    COMMON + "ui/mobile/MobileApp.kt": [("onDispose { entry?.let(detailStates::detach) }", "onDispose { entry?.let { detailStates.detach(it) } }")],
+    # DotKt 89: a bound function reference in the argument of the crossinline onDispose. DotKt 90: a value that the local function RenderRoute
+    # captured, in the same place.
+    COMMON + "ui/mobile/MobileApp.kt": [("""                            entry?.let(detailStates::attach)
+                            onDispose { entry?.let(detailStates::detach) }""", """                            val states = detailStates
+                            entry?.let(states::attach)
+                            onDispose { entry?.let { states.detach(it) } }""")],
+    # DotKt 91: rememberSerializable has overloads with a vararg, in another assembly.
+    COMMON + "ui/navigation/NavigationState.kt": [
+        ("import androidx.compose.runtime.saveable.rememberSerializable", "import com.metrolist.shared.utils.rememberSerializable")],
     # DotKt 67: a local function in a `for` loop.
     COMMON + "equalizer/EqualizerProfiles.kt": [("        fun after(key: String) =\n            tokens", "        val after = { key: String ->\n            tokens"),
         ("?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n", "?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n        }\n")],
@@ -61,6 +68,32 @@ internal fun <T> LazyListScope.itemsIndexed(
         contentType = { index -> contentType(index, items[index]) },
     ) { index -> itemContent(index, items[index]) }
 }
+""", "RememberSerializable.kt": """package com.metrolist.shared.utils
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.savedstate.SavedState
+import androidx.savedstate.serialization.decodeFromSavedState
+import androidx.savedstate.serialization.encodeToSavedState
+import kotlinx.serialization.KSerializer
+
+// DotKt 91. Saves and restores the same way as Compose's function of this name.
+@Composable
+internal fun <T : Any> rememberSerializable(
+    vararg inputs: Any?,
+    serializer: KSerializer<T>,
+    init: () -> T,
+): T =
+    rememberSaveable(
+        *inputs,
+        saver =
+            Saver<T, SavedState>(
+                save = { encodeToSavedState(serializer, it) },
+                restore = { decodeFromSavedState(serializer, it) },
+            ),
+        init = init,
+    )
 """, "StableHash.kt": '''package com.metrolist.shared.utils
 
 /** The number that String.hashCode() gives on the JVM and on iOS. */
