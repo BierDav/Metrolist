@@ -1,0 +1,18 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- quackjs' own common tests. They read internal declarations, so its sources are compiled in. eng/test.sh writes the runner. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>QuackJsTests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="$(QuackJsRoot)src/commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(QuackJsRoot)src/commonTest/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)support/runner/common/*.kt;$(ClrRoot)support/runner/clr/*.kt" />
+    <KotlinCompile Include="$(QuackJsRoot)src/jvmTest/kotlin/meow/nyx/quackjs/verification/PlayerParityTest.kt" />
+    <KotlinCompile Include="$(ClrRoot)artifacts/generated/QuackJsTests/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)artifacts/generated/QuackJsTests-clr/*.kt" />
+    <PackageReference Include="DotKtX.Serialization.Core" Version="$(DotKtXSerializationVersion)" />
+    <PackageReference Include="DotKtX.Serialization.Json" Version="$(DotKtXSerializationVersion)" />
+    <ProjectReference Include="../../support/KotlinTest/KotlinTest.ktproj" />
+  </ItemGroup>
+</Project>

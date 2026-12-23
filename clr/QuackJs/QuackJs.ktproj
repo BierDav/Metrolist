@@ -1,0 +1,11 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- quackjs 0.1.4, which InnerTubeX uses. Common Kotlin only, unchanged. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>QuackJs</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="$(QuackJsRoot)src/commonMain/kotlin/**/*.kt" />
+    <InternalsVisibleTo Include="QuackJsTests" />
+  </ItemGroup>
+</Project>

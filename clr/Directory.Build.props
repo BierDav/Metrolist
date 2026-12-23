@@ -1,0 +1,19 @@
+<Project>
+  <!-- Metrolist on .NET through DotKt, to find DotKt's bugs: see README.md. Not part of the Gradle build. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <ClrRoot>$(MSBuildThisFileDirectory)</ClrRoot>
+    <!-- The forks at the commits that eng/fetch-sources.sh names, or your own clones. -->
+    <QuackJsRoot Condition="'$(QuackJsRoot)' == ''">$(ClrRoot)external/quackjs/</QuackJsRoot>
+    <InnerTubeXRoot Condition="'$(InnerTubeXRoot)' == ''">$(ClrRoot)external/innertubex/</InnerTubeXRoot>
+    <KtorSource Condition="'$(KtorSource)' == ''">$(ClrRoot)external/ktor/</KtorSource>
+    <DotKtXCoroutinesVersion>[0.9.20-bierdav.6]</DotKtXCoroutinesVersion>
+    <DotKtXAtomicFUVersion>[0.9.22-bierdav.6]</DotKtXAtomicFUVersion>
+    <DotKtXSerializationVersion>[0.1.1-bierdav.6]</DotKtXSerializationVersion>
+    <PortVersion>*-*</PortVersion>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- kotlinx-coroutines-test 1.11.0, common sources; eng/adapt-sources.py changes one. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>CoroutinesTest</AssemblyName>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform -opt-in=kotlinx.coroutines.InternalCoroutinesApi -opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi -opt-in=kotlinx.coroutines.DelicateCoroutinesApi -opt-in=kotlin.contracts.ExperimentalContracts</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(ClrRoot)external/kotlinx.coroutines/kotlinx-coroutines-test/common/src/**/*.kt" />
+    <DotKtCommon Remove="$(ClrRoot)external/kotlinx.coroutines/kotlinx-coroutines-test/common/src/TestDispatcher.kt" />
+    <DotKtCommon Include="$(ClrRoot)artifacts/adapted/coroutines-test/TestDispatcher.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+  </ItemGroup>
+</Project>
