@@ -77,6 +77,13 @@ CHANGES = {
         if (state.value is RemoteApiState.Running) update(RemoteApiState.Stopped)
     }
 """)],
+    # DotKt 94: several unused parameters of a suspend lambda, with different types.
+    COMMON + "scrobble/ScrobbleManager.kt": [("{ _, _, _, _, _ -> currentAccounts()", "{ a, b, c, d, e -> currentAccounts()")],
+    COMMON + "playback/YouTubePlaybackReporter.kt": [("{ _, _, _ -> Unit }.collect", "{ a, b, c -> Unit }.collect")],
+    COMMON + "db/HistoryStats.kt": [("    ) { _, _, _ ->\n", "    ) { a, b, c ->\n")],
+    # DotKt 95: a reference to a member of a private nested class.
+    COMMON + "api/lyrics/MusicVideoLyricsRetimer.kt": [
+        ("matches.filter(MatchedPair::isAnchor)", "matches.filter { it.isAnchor }"), (".groupBy(MatchedPair::audioStartMs)", ".groupBy { it.audioStartMs }")],
     # DotKt 20: a suspend lambda in the arguments of this(...) or of a superclass constructor.
     COMMON + "viewmodels/PlaylistPageLoader.kt": [
         ("""        { repository.getPlaylistPages(playlistId, applyContentFilters = false).first() },
