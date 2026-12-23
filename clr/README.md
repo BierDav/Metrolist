@@ -20,7 +20,7 @@ it. DotKt has no stable binary interface, so nothing built with another version 
 Needs .NET 10, Java 21, Gradle 9 and `gh`.
 
 ```
-eng/fetch-feed.py artifacts/feed && eng/fetch-sources.sh && eng/generate.sh
+eng/setup.sh    # WITH_GLYPHMIND_SUITE=1 for the dictionaries of glyphmind's own suite
 (cd jvm && gradle :quackjs:installDist :innertubex:classpath)
 python3 eng/run-tests.py artifacts/InnerTubeXTests-jvm.jsonl --jobs 4 -- eng/java.sh innertubex
 eng/test-clr.sh InnerTubeXTests

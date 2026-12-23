@@ -1,0 +1,107 @@
+name: Metrolist's shared module on .NET
+on:
+  push:
+    branches: [clr/dotkt]
+    paths: ['clr/Shared/**', 'clr/libs/**', 'clr/support/**', 'clr/tests/SharedTests/**', 'clr/eng/adapt-*.py', 'clr/eng/shared-tests.py', 'clr/eng/setup.sh', 'clr/eng/fetch-*', '.github/workflows/clr-shared.yml']
+  workflow_dispatch:
+concurrency:
+  group: clr-shared-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  generate:
+    if: github.repository == 'BierDav/Metrolist'
+    runs-on: macos-latest   # Room's code for a native target comes from the iOS part of the build.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: git submodule update --init metroproto
+      - uses: actions/cache@v4
+        id: made
+        with:
+          path: shared/build/generated
+          key: generated-1-${{ hashFiles('shared/src/**', 'shared/build.gradle.kts', 'shared/schemas/**', 'gradle/libs.versions.toml') }}
+      - uses: actions/setup-java@v4
+        if: steps.made.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+          check-latest: true
+      - name: Let the app's build write its generated sources
+        if: steps.made.outputs.cache-hit != 'true'
+        run: >
+          ./gradlew --no-daemon :shared:generateBuildConfig :shared:generateComposeResClass :shared:generateResourceAccessorsForCommonMain
+          :shared:generateExpectResourceCollectorsForCommonMain :shared:generateActualResourceCollectorsForDesktopMain
+          :shared:generateRoomMigrationTestSchemas :shared:generateOpusTestFixture :shared:kspKotlinIosSimulatorArm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated
+          retention-days: 3
+          path: |
+            shared/build/generated/source/config
+            shared/build/generated/source/roomMigrationTest
+            shared/build/generated/opusTestFixture
+            shared/build/generated/ksp/iosSimulatorArm64
+            shared/build/generated/compose/resourceGenerator
+  build:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: generated
+          path: shared/build/generated
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Fetch build 6, the ports and the libraries' sources
+        working-directory: clr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: eng/setup.sh
+      - name: Compile the module with its tests
+        id: compile
+        working-directory: clr
+        run: eng/build.sh tests/SharedTests
+      - name: List everything that stops the lowering
+        if: failure() && steps.compile.outcome == 'failure'
+        working-directory: clr
+        run: |
+          rsp=artifacts/obj/SharedTests/Release/net10.0/dotkt-bir2cir.rsp
+          tail -40 artifacts/logs/SharedTests.log | cut -c1-1500
+          test -f "$rsp" || exit 1
+          git clone -q --depth 1 -b probe/list-refusals https://github.com/BierDav/dotkt.git "$RUNNER_TEMP/dotkt"
+          (cd "$RUNNER_TEMP/dotkt" && dotnet build toolchain/bir2cir/bir2cir.csproj -c Release -o "$RUNNER_TEMP/bir2cir" -v q | tail -3)
+          DOTKT_LIST_REFUSALS=1 dotnet "$RUNNER_TEMP/bir2cir/bir2cir.dll" "@$rsp" 2>&1 | grep -v collapse | tee artifacts/logs/refusals.txt | cut -c1-600
+      - name: Run the tests
+        if: steps.compile.outcome == 'success'
+        working-directory: clr
+        run: |
+          export METROLIST_DATA="$PWD/artifacts/shared-clr-data"
+          python3 eng/run-tests.py artifacts/SharedTests-clr.jsonl --cwd ../shared --jobs 4 -- dotnet "$PWD/artifacts/out/SharedTests/SharedTests.dll"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-results
+          path: |
+            clr/artifacts/logs
+            clr/artifacts/SharedTests-clr.jsonl
+      - uses: actions/upload-artifact@v4
+        if: steps.compile.outcome == 'success'
+        with:
+          name: shared-program
+          retention-days: 7
+          path: clr/artifacts/out/SharedTests
