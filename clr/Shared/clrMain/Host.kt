@@ -30,7 +30,7 @@ actual fun getAppArchitecture(): String = "dotnet"
 
 actual fun md5Hex(input: String): String = Metro.Crypto.Md5Hex(input)
 
-internal actual fun localeDecimalSeparator(): Char = Host.DecimalSeparator.first()
+internal actual fun localeDecimalSeparator(): Char = Host.DecimalSeparator[0]
 
 internal actual fun systemCountryCode(): String = Host.Country
 

@@ -14,8 +14,8 @@ resources="$PWD/artifacts/compose-resources"; mkdir -p "$resources/composeResour
 ln -sfn "$PWD/../shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources" "$resources/composeResources/com.metrolist.shared.generated.resources"
 export COMPOSE_RESOURCES_DIR="$resources"
 if [[ -f "$program/AppPages.dll" ]]; then run=(dotnet "$program/AppPages.dll"); else run=("$program/AppPages"); fi
-names=("$@"); [[ $# -gt 0 ]] || names=(queue playlist statistics search)
+names=("$@"); [[ $# -gt 0 ]] || names=(queue playlist statistics search album artist history library-grid library-list library-songs home lyrics settings settings-appearance settings-player settings-lyrics settings-romanization equalizer mini-player listen-together podcast statistics-detail)
 code=0
-printf '%s\n' "${names[@]}" | xargs -P 2 -I{} sh -c 'name="$1"; font="$2"; dest="$3"; shift 3; eng/isolated.py -- "$@" "$font" "$dest" "$name" > "$dest/$name-clr.txt" 2>&1 || { echo "$name: exit $?"; exit 1; }' _ {} "$font" "$dest" "${run[@]}" || code=1
+printf '%s\n' "${names[@]}" | xargs -P 5 -I{} sh -c 'name="$1"; font="$2"; dest="$3"; shift 3; eng/isolated.py -- "$@" "$font" "$dest" "$name" > "$dest/$name-clr.txt" 2>&1 || { echo "$name: exit $?"; exit 1; }' _ {} "$font" "$dest" "${run[@]}" || code=1
 for name in "${names[@]}"; do cat "$dest/$name-clr.txt"; done
 exit $code

@@ -66,9 +66,9 @@ jobs:
           sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core > /dev/null
           export COMPOSE_RESOURCES_DIR="$PWD/$resources"
           code=0
-          for scene in queue playlist statistics search; do
+          for scene in queue playlist statistics search album artist history library-grid library-list library-songs home lyrics settings settings-appearance settings-player settings-lyrics settings-romanization equalizer mini-player listen-together podcast statistics-detail; do
             timeout 120 eng/isolated.py -- dotnet artifacts/out/AppPages/AppPages.dll /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/app-pages "$scene" > "artifacts/app-pages/$scene-clr.txt" 2>&1 || { echo "$scene: exit $?"; code=1; }
-            head -60 "artifacts/app-pages/$scene-clr.txt" | cut -c1-300
+            head -20 "artifacts/app-pages/$scene-clr.txt" | cut -c1-300
           done
           exit $code
         env:

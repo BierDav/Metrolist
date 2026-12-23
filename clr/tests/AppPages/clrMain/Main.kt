@@ -35,13 +35,14 @@ fun main(args: Array<String>) {
     val bytes = System.IO.File.ReadAllBytes(args[0])
     val font = FontFamily(Font("page-fixture", ByteArray(bytes.size) { bytes[it].toByte() }))
     val chosen = args.drop(2)
-    for (page in scenes.filter { chosen.isEmpty() || it.name in chosen }) {
+    startApp()
+    for (warmup in listOf(true, false)) for (page in (scenes + moreScenes).filter { chosen.isEmpty() || it.name in chosen }) {
         val queue = FrameQueue()
         val host = ClrComposeHost(post = { queue.post(it) }, widthPx = WIDTH, heightPx = HEIGHT)
         val surface = Surface.makeRasterN32Premul(WIDTH, HEIGHT)
         val clock = System.Diagnostics.Stopwatch.StartNew()
         try {
-            host.setContent { page.content(font) { println("${page.name} event: $it") } }
+            host.setContent { page.content(font) { if (!warmup) println("${page.name} event: $it") } }
             page.play(
                 send = { e, t ->
                     queue.drain()
@@ -54,10 +55,11 @@ fun main(args: Array<String>) {
                     queue.drain()
                     surface.canvas.clear(0)
                     host.render(surface.canvas, frame * 16_666_667L)
+                    queue.drain()
                     if (wanted) surface.makeImageSnapshot().encodeToData()!!.bytes else null
                 },
-                save = { name, png -> System.IO.File.WriteAllBytes(System.IO.Path.Combine(args[1], "$name-clr.png"), UByteArray(png.size) { png[it].toUByte() }) },
-                print = ::println,
+                save = { name, png -> if (!warmup) System.IO.File.WriteAllBytes(System.IO.Path.Combine(args[1], "$name-clr.png"), UByteArray(png.size) { png[it].toUByte() }) },
+                print = { if (!warmup) println(it) },
             )
         } finally {
             host.close()
