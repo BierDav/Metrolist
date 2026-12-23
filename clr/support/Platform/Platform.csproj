@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What Shared/clrMain takes from .NET and is awkward to call from Kotlin (spans, out parameters). -->
+  <PropertyGroup><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+</Project>

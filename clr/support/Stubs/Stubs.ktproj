@@ -1,0 +1,12 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- What Metrolist's common sources name and the ports don't have yet: okio's gzip and the annotation @Preview. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Metro.Stubs</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Include="clrMain/**/*.kt" />
+    <ProjectReference Include="../Platform/Platform.csproj" />
+    <PackageReference Include="DotKtX.Okio" Version="$(PortVersion)" />
+  </ItemGroup>
+</Project>
