@@ -19,7 +19,8 @@ fun main(args: Array<String>) {
     runBlocking(Dispatchers.Default) { loadTexts() }
     val font = FontFamily(Font("page-fixture", File(args[0]).readBytes()))
     startApp()
-    for (warmup in listOf(true, false)) for (page in (scenes + moreScenes).filter { args.size < 3 || it.name in args.drop(2) }) {
+    runBlocking { fillDatabase() }
+    for (warmup in listOf(true, false)) for (page in (scenes + moreScenes + dataScenes).filter { args.size < 3 || it.name in args.drop(2) }) {
         // With the default, Unconfined, a coroutine goes on inside the frame. In a window and on .NET it waits for the UI thread.
         val scene = onUi { ImageComposeScene(WIDTH, HEIGHT, coroutineContext = Dispatchers.Main) { page.content(font) { if (!warmup) println("${page.name} event: $it") } } }
         val start = System.nanoTime()

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Runs Metrolist's code, on the JVM or on .NET, away from the profile of a Metrolist that is installed on this computer.
-    isolated.py [--home DIR] -- <command>...
+    isolated.py [--home DIR] [--offline] -- <command>...
 Every program gets a new, empty home outside the real one: HOME, user.home, all XDG folders, the temporary folder and METROLIST_DATA. It does
 not start when one of them is inside the real home. On macOS the sandbox also refuses the program every write to the real home except
 clr/artifacts, reading the profile, Java's preferences, and the Keychain. Names, sizes and times of the real profile are compared before and after.
+With --offline the program reaches nothing but this computer (on Linux only where the system allows it a network of its own).
 Exit 3: the profile changed meanwhile. An installed Metrolist that is running writes there too, so look before you blame the program. Exit 4: refused to start.
 run-tests.py uses this for every test process."""
 import json, os, pwd, shutil, subprocess, sys, tempfile
@@ -39,8 +40,12 @@ def profile():
     return found
 
 
-def sandbox():
-    if sys.platform != "darwin": return []
+def sandbox(offline=False):
+    if sys.platform != "darwin":
+        own = ["unshare", "--map-current-user", "--net"]
+        if offline and shutil.which("unshare") and subprocess.run([*own, "true"], capture_output=True).returncode == 0: return own
+        if offline: print("isolated.py: this system gives the program no network of its own, so it is not offline", file=sys.stderr, flush=True)
+        return []
     q = lambda path: f'(subpath {json.dumps(str(path))})'
     rules = ["(version 1)", "(allow default)",
              f"(deny file-write* {q(REAL)})", f"(allow file-write* {q(CLR / 'artifacts')})",
@@ -48,12 +53,14 @@ def sandbox():
              '(deny process-exec (literal "/usr/bin/security"))',
              '(deny mach-lookup (global-name "com.apple.SecurityServer") (global-name "com.apple.securityd.xpc") (global-name "com.apple.secd"))',
              "(deny user-preference-write)"]
+    if offline: rules += ['(deny network-outbound)', '(allow network-outbound (remote ip "localhost:*"))']
     return ["/usr/bin/sandbox-exec", "-p", "".join(rules)]
 
 
 class Isolation:
     """with Isolation() as i: subprocess.run(*i.program(command))"""
-    def __init__(self, home=None):
+    def __init__(self, home=None, offline=False):
+        self.offline = offline
         self.base = Path(home) if home else Path(tempfile.mkdtemp(prefix="metrolist-test-", dir=os.path.realpath("/tmp")))
         self.own = home is None
         if inside_real_home(self.base): refuse(f"the test home {self.base} is inside the real home")
@@ -81,7 +88,7 @@ class Isolation:
         for name in options:
             if f"-D{name}=" in given: refuse(f"the command sets {name} itself")
         env["JDK_JAVA_OPTIONS"] = " ".join(f"-D{k}={v}" for k, v in options.items())   # read by every `java` that the command starts
-        return [*sandbox(), *map(str, command)], env
+        return [*sandbox(self.offline), *map(str, command)], env
 
     def written(self):
         """What the programs left in their homes, without the homes' own folders."""
@@ -104,7 +111,7 @@ def main():
     args = sys.argv[1:]
     if "--" not in args: sys.exit(__doc__)
     cut = args.index("--"); own, command = args[:cut], args[cut + 1:]
-    with Isolation(own[own.index("--home") + 1] if "--home" in own else None) as i:
+    with Isolation(own[own.index("--home") + 1] if "--home" in own else None, "--offline" in own) as i:
         argv, env = i.program(command)
         code = subprocess.run(argv, env=env).returncode
         if "--list" in own: print("written to the test home:", *(i.written() or ["nothing"]), sep="\n  ", file=sys.stderr)

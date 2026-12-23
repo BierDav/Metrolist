@@ -73,9 +73,9 @@ internal class SilentPlayer(private val log: (String) -> Unit) : PlaybackControl
     override fun addToQueue(songs: List<SongItem>) = log("add ${songs.size}")
 }
 
-private fun album(i: Int) = AlbumItem(id = "album$i", title = "${words[(i * 3 + 1) % words.size]} album", thumbnail = null, artists = listOf(ArtistTiny(id = "artist$i", name = "Artist $i")), year = "${2001 + i}", isExplicit = i % 3 == 0, songCount = 8 + i)
-private fun artist(i: Int) = ArtistItem(id = "artist$i", title = "Artist $i", thumbnail = null, subscribers = "${i + 1}.5M subscribers", description = "An invented artist.", monthlyListeners = "${i}K monthly listeners")
-private fun list(i: Int) = PlaylistItem(id = "list$i", title = "${words[(i * 7 + 2) % words.size]} list", thumbnail = null, author = "Somebody", songCount = "${i * 11} songs")
+internal fun album(i: Int) = AlbumItem(id = "album$i", title = "${words[(i * 3 + 1) % words.size]} album", thumbnail = null, artists = listOf(ArtistTiny(id = "artist$i", name = "Artist $i")), year = "${2001 + i}", isExplicit = i % 3 == 0, songCount = 8 + i)
+internal fun artist(i: Int) = ArtistItem(id = "artist$i", title = "Artist $i", thumbnail = null, subscribers = "${i + 1}.5M subscribers", description = "An invented artist.", monthlyListeners = "${i}K monthly listeners")
+internal fun list(i: Int) = PlaylistItem(id = "list$i", title = "${words[(i * 7 + 2) % words.size]} list", thumbnail = null, author = "Somebody", songCount = "${i * 11} songs")
 
 private fun line(i: Int): LyricsEntry {
     val start = 1000L + i * 2500

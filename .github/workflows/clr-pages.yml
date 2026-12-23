@@ -71,7 +71,7 @@ jobs:
           cp artifacts/libskiko.so artifacts/aot/
           mkdir artifacts/native
           export COMPOSE_RESOURCES_DIR="$PWD/../shared/build/processedResources/desktop/main"
-          timeout 90 eng/isolated.py -- artifacts/aot/PagesAot /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/native
+          timeout 90 eng/isolated.py --offline -- artifacts/aot/PagesAot /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/native
           test "$(ls artifacts/pages/*-clr.png | wc -l)" = 14
           for picture in artifacts/pages/*-clr.png; do cmp "$picture" "artifacts/native/$(basename "$picture")"; done
       - uses: actions/upload-artifact@v4
