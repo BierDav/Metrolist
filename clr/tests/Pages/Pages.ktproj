@@ -1,0 +1,18 @@
+<Project Sdk="DotKt.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UI>$(ClrRoot)../shared/src/commonMain/kotlin/com/metrolist/shared/ui/</UI>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=org.jetbrains.compose.resources.InternalResourceApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Remove="jvm/**/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)artifacts/generated/Pages/*.kt" />
+    <KotlinCompile Include="$(UI)onboarding/OnboardingContent.kt;$(UI)icons/*.kt" />
+    <KotlinCompile Include="$(UI)components/GroupedListItem.kt;$(UI)components/CurrentSongRow.kt" />
+    <KotlinCompile Include="$(UI)navigation/PredictiveNavigationContent.kt;$(UI)navigation/TransitionInput.kt" />
+    <KotlinCompile Include="$(UI)utils/VerticalDragScroll.kt;$(UI)utils/MouseDragScroll.kt;$(UI)utils/MouseWheelScroll.kt;$(UI)utils/SmoothWheelScroll.kt" />
+    <PackageReference Include="DotKtX.JetBrains.Compose.Components.Resources;DotKtX.JetBrains.Skiko;DotKtX.AndroidX.Graphics.Shapes;DotKtX.AndroidX.Window.Core" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime.Saveable;DotKtX.AndroidX.Lifecycle.Runtime.Compose;DotKtX.AndroidX.NavigationEvent;DotKtX.AndroidX.NavigationEvent.Compose" Version="$(PortVersion)" />
+  </ItemGroup>
+  <Import Project="$(ClrRoot)eng/Compose.targets" />
+</Project>
