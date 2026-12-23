@@ -7,4 +7,4 @@ mkdir -p "$dest"
 cp="$(cat artifacts/shared-classpath.txt)"
 kotlinc -nowarn -jvm-target 21 -classpath "$cp" -Xplugin="$(dirname "$(command -v kotlinc)")/../lib/compose-compiler-plugin.jar" \
     tests/Pages/{common,jvm}/*.kt -d "$dest/pages.jar"
-exec java -Djava.awt.headless=true --enable-native-access=ALL-UNNAMED -cp "$dest/pages.jar:$cp" pages.MainKt "$1" "$dest"
+exec eng/isolated-java.sh -Djava.awt.headless=true --enable-native-access=ALL-UNNAMED -cp "$dest/pages.jar:$cp" pages.MainKt "$1" "$dest"

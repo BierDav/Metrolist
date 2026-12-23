@@ -36,7 +36,30 @@ CHANGES = {
     COMMON + "ui/components/ArtworkTextureBlur.kt": [("        fun channel(index: Int): Int = if (alpha == 0) 0 else (channels[index][i] * 255f / channels[0][i]).roundToInt().coerceIn(0, 255)",
         "        val channel = { index: Int -> if (alpha == 0) 0 else (channels[index][i] * 255f / channels[0][i]).roundToInt().coerceIn(0, 255) }")],
 }
-ADDED = {"StableHash.kt": '''package com.metrolist.shared.utils
+# DotKt 88 also affects LaunchedEffect inside the crossinline itemContent argument.
+for source in ("player/QueueScreen", "screens/StatisticsScreen", "components/lyrics/LyricsView"):
+    CHANGES[COMMON + "ui/" + source + ".kt"] = [
+        ("import androidx.compose.foundation.lazy.itemsIndexed", "import com.metrolist.shared.utils.itemsIndexed")]
+ADDED = {"LazyItems.kt": """package com.metrolist.shared.utils
+
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.Composable
+
+// DotKt 88. Use the same keys, content types and indices without inlining the composable.
+internal fun <T> LazyListScope.itemsIndexed(
+    items: List<T>,
+    key: (Int, T) -> Any,
+    contentType: (Int, T) -> Any? = { _, _ -> null },
+    itemContent: @Composable LazyItemScope.(Int, T) -> Unit,
+) {
+    items(
+        count = items.size,
+        key = { index -> key(index, items[index]) },
+        contentType = { index -> contentType(index, items[index]) },
+    ) { index -> itemContent(index, items[index]) }
+}
+""", "StableHash.kt": '''package com.metrolist.shared.utils
 
 /** The number that String.hashCode() gives on the JVM and on iOS. */
 internal fun String.stableHash(): Int = fold(0) { hash, char -> 31 * hash + char.code }
