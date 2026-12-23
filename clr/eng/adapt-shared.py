@@ -52,11 +52,6 @@ CHANGES = {
     COMMON + "state/SongLikeState.kt": [
         ("SongLikeSnapshotWriter(scope, ::persistSnapshot)", "SongLikeSnapshotWriter(scope) { persistSnapshot(it) }"),
         ("combine(likedSongs, remotePreview, ::toLikedSongsDisplay)", "combine(likedSongs, remotePreview) { songs, preview -> toLikedSongsDisplay(songs, preview) }")],
-    # DotKt 16: the result of substring(n) as a CharSequence.
-    COMMON + "api/lastfm/LastFmPhotoDetails.kt": [
-        ("uploadedBy.substring(it.range.last + 1).replace(", "uploadedBy.substring(it.range.last + 1, uploadedBy.length).replace(")],
-    COMMON + "api/lyrics/MlxParser.kt": [
-        ("LEGACY_PREFIX.find(afterHeader.substring(prefixStart))", "LEGACY_PREFIX.find(afterHeader.substring(prefixStart, afterHeader.length))")],
     # DotKt 67: a local function in a `for` loop.
     COMMON + "equalizer/EqualizerProfiles.kt": [("        fun after(key: String) =\n            tokens", "        val after = { key: String ->\n            tokens"),
         ("?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n", "?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n        }\n")],
