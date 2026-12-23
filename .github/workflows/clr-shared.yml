@@ -14,6 +14,8 @@ jobs:
     if: github.repository == 'BierDav/Metrolist'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      pages: ${{ steps.pages.outcome }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,6 +91,64 @@ jobs:
           path: |
             clr/artifacts/out/SharedTests
             clr/artifacts/out/AppPages
+  # The pages again as a NativeAOT program. compare-pages.py calls the pictures of the JIT "JVM" here. Pages that show the time differ by themselves, so a difference doesn't fail the job.
+  native:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.pages == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: BierDav/dotktx.compose.tizen
+          ref: 9c15b8bb5004f76f75e7184e3796375952db73f0
+          path: tizen
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          path: clr/artifacts/from-build
+      - name: Compile with NativeAOT
+        working-directory: clr
+        run: |
+          mkdir -p artifacts/feed
+          d="$PWD/$(dirname "$(find artifacts/from-build/shared-program -path '*AppPages/AppPages.dll' | head -1)")"
+          dotnet run --project ../tizen/samples/kotlin-hello/AotRoots -- "$d" "$PWD/artifacts/roots.rd.xml" SharedTests AppPages | tail -3
+          dotnet run --project tests/AppPages/Aot/Names -- "$d" "$PWD/artifacts/names.rd.xml"
+          dotnet publish tests/AppPages/Aot -c Release -r linux-x64 -o artifacts/aot -p:KotlinDir="$d" \
+            -p:KotlinRoots="$PWD/artifacts/roots.rd.xml" -p:KotlinNames="$PWD/artifacts/names.rd.xml" > artifacts/publish.log || {
+            grep -v 'warning IL' artifacts/publish.log | tail -60 | cut -c1-600
+            exit 1
+          }
+          cp "$d/libskiko.so" "$d"/runtimes/linux-x64/native/*.so artifacts/aot/
+          echo "PROGRAM=$d" >> "$GITHUB_ENV"
+      - name: Draw the pages and compare them with those of the JIT
+        working-directory: clr
+        run: |
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core python3-pil > /dev/null
+          export COMPOSE_RESOURCES_DIR="$PROGRAM/compose-resources" PRINT_NULLS=1
+          mkdir artifacts/native
+          code=0
+          for scene in queue playlist statistics search album artist history library-grid library-list library-songs home lyrics settings settings-appearance settings-player settings-lyrics settings-romanization equalizer mini-player listen-together podcast statistics-detail wrapped lyrics-editor sleep-timer sleep-timer-on media-menu about stored-playlist browse playlist-chooser edit-history csv backup crash-logs onboarding lyrics-share; do
+            timeout 120 eng/isolated.py --offline -- artifacts/aot/AppPagesAot /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/native "$scene" > "artifacts/native/$scene-clr.txt" 2>&1 || { echo "$scene: exit $?"; head -40 "artifacts/native/$scene-clr.txt" | cut -c1-300; code=1; }
+          done
+          find artifacts/from-build/shared-results -path '*app-pages/*-clr.*' | while read -r file; do name="$(basename "$file")"; cp "$file" "artifacts/native/${name/-clr./-jvm.}"; done
+          /usr/bin/python3 eng/compare-pages.py artifacts/native || true
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-pages
+          path: |
+            clr/artifacts/native
+            clr/artifacts/publish.log
   # The same compile with a DotKt that names everything it refuses instead of stopping at the first. It runs beside the real one, because each takes 18 minutes.
   refusals:
     if: github.repository == 'BierDav/Metrolist'
