@@ -4,5 +4,6 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 rm -f "artifacts/$1-clr.jsonl"   # so that a failed build does not show old results
 eng/build.sh "tests/$1" || exit 1
-python3 eng/run-tests.py "artifacts/$1-clr.jsonl" --jobs "${JOBS:-4}" ${ONLY:+--only "$ONLY"} -- dotnet "artifacts/out/$1/$1.dll"
+cwd=.; [[ "$1" != QuackJsTests ]] || cwd=external/quackjs   # its recorded players are in fixtures/
+python3 eng/run-tests.py "artifacts/$1-clr.jsonl" --cwd "$cwd" --jobs "${JOBS:-4}" ${ONLY:+--only "$ONLY"} -- dotnet "$PWD/artifacts/out/$1/$1.dll"
 python3 eng/failures.py "artifacts/$1-jvm.jsonl" "artifacts/$1-clr.jsonl" "tests/$1/known-differences.txt"

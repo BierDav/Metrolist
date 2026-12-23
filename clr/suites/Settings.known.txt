@@ -1,0 +1,5 @@
+MapSettingsTest.intOrNullListener: 71, a reified type handed on from Int? is not Int
+MapSettingsTest.longOrNullListener: 71, a reified type handed on from Int? is not Int
+MapSettingsTest.floatOrNullListener: 71, a reified type handed on from Int? is not Int
+MapSettingsTest.doubleOrNullListener: 71, a reified type handed on from Int? is not Int
+MapSettingsTest.booleanOrNullListener: 71, a reified type handed on from Int? is not Int
