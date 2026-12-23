@@ -52,6 +52,25 @@ CHANGES = {
     COMMON + "state/SongLikeState.kt": [
         ("SongLikeSnapshotWriter(scope, ::persistSnapshot)", "SongLikeSnapshotWriter(scope) { persistSnapshot(it) }"),
         ("combine(likedSongs, remotePreview, ::toLikedSongsDisplay)", "combine(likedSongs, remotePreview) { songs, preview -> toLikedSongsDisplay(songs, preview) }")],
+    # DotKt 20: a suspend lambda in the arguments of this(...) or of a superclass constructor.
+    COMMON + "viewmodels/PlaylistPageLoader.kt": [
+        ("""        { repository.getPlaylistPages(playlistId, applyContentFilters = false).first() },
+        { repository.continuePlaylistPage(it, applyContentFilters = false) },
+""", """        firstPageOf(repository, playlistId),
+        nextPageOf(repository),
+"""),
+        ("internal class PlaylistPageLoader(", """private fun firstPageOf(repository: YouTubeRepository, playlistId: String): suspend () -> PlaylistPage =
+    { repository.getPlaylistPages(playlistId, applyContentFilters = false).first() }
+
+private fun nextPageOf(repository: YouTubeRepository): suspend (PlaylistPage) -> PlaylistPage =
+    { repository.continuePlaylistPage(it, applyContentFilters = false) }
+
+internal class PlaylistPageLoader(""")],
+    COMMON + "db/DatabaseDowngradeException.kt": [
+        ("IllegalStateException(runBlocking { getString(Res.string.database_downgrade) })", "IllegalStateException(downgradeText())"),
+        ("class DatabaseDowngradeException(", """private fun downgradeText(): String = runBlocking { getString(Res.string.database_downgrade) }
+
+class DatabaseDowngradeException(""")],
     # DotKt 67: a local function in a `for` loop.
     COMMON + "equalizer/EqualizerProfiles.kt": [("        fun after(key: String) =\n            tokens", "        val after = { key: String ->\n            tokens"),
         ("?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n", "?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n        }\n")],
