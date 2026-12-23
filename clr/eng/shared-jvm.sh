@@ -16,8 +16,6 @@ if [[ ${1:-} != --run ]]; then
 else
     shift
 fi
-export XDG_DATA_HOME="$PWD/artifacts/shared-jvm-data"
-mkdir -p "$XDG_DATA_HOME"
-exec python3 eng/run-tests.py artifacts/SharedTests-jvm.jsonl --cwd ../shared "$@" -- java \
+exec python3 eng/run-tests.py artifacts/SharedTests-jvm.jsonl --cwd ../shared "$@" -- "$PWD/eng/isolated-java.sh" \
     -ea --enable-native-access=ALL-UNNAMED -Djava.awt.headless=true -Dio.ktor.development=true \
-    -Djava.util.prefs.userRoot="$XDG_DATA_HOME" -cp "$PWD/$dest/runner.jar:$(cat artifacts/shared-classpath.txt)" suite.MainKt
+    -cp "$PWD/$dest/runner.jar:$(cat artifacts/shared-classpath.txt)" suite.MainKt

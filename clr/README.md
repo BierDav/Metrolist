@@ -27,6 +27,9 @@ eng/test-clr.sh InnerTubeXTests
 eng/suite.py Settings Immutable Glyphmind Shared     # both sides; needs kotlinc 2.5.0 in the PATH
 ```
 
+Start Metrolist's JVM code only through `eng/isolated-java.sh`, as every script here does. The desktop classes otherwise read and write the
+profile of a Metrolist that is installed on the same computer.
+
 ## Results
 
 | Suite | JVM | .NET |
