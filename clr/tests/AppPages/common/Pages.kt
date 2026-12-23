@@ -113,7 +113,7 @@ val scenes = listOf(
     },
     Scene("search", listOf(30, 60, 90, 150, 180), gestures {
         drag(40, 200f, 650f, 200f, 550f)
-        tap(150, 200f, 300f)
+        tap(150, 200f, 330f)                                  // open the third track
     }) { font, log ->
         val found = remember {
             SearchSummaryPage(listOf(
