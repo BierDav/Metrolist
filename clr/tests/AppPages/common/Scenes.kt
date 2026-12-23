@@ -1,9 +1,15 @@
+@file:OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 package apppages
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.text.font.FontFamily
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.allPluralStringResources
+import com.metrolist.shared.generated.resources.allStringResources
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 
 const val WIDTH = 420
 const val HEIGHT = 760
@@ -33,6 +39,14 @@ class Gestures {
         }
         inputs += Input(frame + hold + steps + rest + 1, PointerEventType.Release, x1, y1, pointer)
     }
+}
+
+/** Loads every text once, off the UI thread. On the JVM a page can otherwise block the UI thread for a text that a coroutine of the UI thread is loading. */
+suspend fun loadTexts() {
+    // A few texts exist in other languages only.
+    val missing = Res.allStringResources.values.count { runCatching { getString(it) }.isFailure } +
+        Res.allPluralStringResources.values.count { runCatching { getPluralString(it, 1, 1) }.isFailure }
+    println("texts: ${Res.allStringResources.size + Res.allPluralStringResources.size}, not in the default language: $missing")
 }
 
 fun gestures(block: Gestures.() -> Unit): List<Input> = Gestures().apply(block).inputs

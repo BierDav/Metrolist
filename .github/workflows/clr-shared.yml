@@ -2,7 +2,7 @@ name: Metrolist's shared module on .NET
 on:
   push:
     branches: [clr/dotkt]
-    paths: ['clr/Shared/**', 'clr/libs/**', 'clr/support/**', 'clr/tests/SharedTests/**', 'clr/eng/adapt-*.py', 'clr/eng/shared-tests.py', 'clr/eng/setup.sh', 'clr/eng/fetch-*', '.github/workflows/clr-shared.yml']
+    paths: ['clr/Shared/**', 'clr/libs/**', 'clr/support/**', 'clr/tests/SharedTests/**', 'clr/tests/AppPages/**', 'clr/eng/adapt-*.py', 'clr/eng/shared-tests.py', 'clr/eng/setup.sh', 'clr/eng/fetch-*', '.github/workflows/clr-shared.yml']
   workflow_dispatch:
 concurrency:
   group: clr-shared-${{ github.ref }}
@@ -10,54 +10,22 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  generate:
-    if: github.repository == 'BierDav/Metrolist'
-    runs-on: macos-latest   # Room's code for a native target comes from the iOS part of the build.
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: git submodule update --init metroproto
-      - uses: actions/cache@v4
-        id: made
-        with:
-          path: shared/build/generated
-          key: generated-1-${{ hashFiles('shared/src/**', 'shared/build.gradle.kts', 'shared/schemas/**', 'gradle/libs.versions.toml') }}
-      - uses: actions/setup-java@v4
-        if: steps.made.outputs.cache-hit != 'true'
-        with:
-          distribution: temurin
-          java-version: '25'
-          check-latest: true
-      - name: Let the app's build write its generated sources
-        if: steps.made.outputs.cache-hit != 'true'
-        run: >
-          ./gradlew --no-daemon :shared:generateBuildConfig :shared:generateComposeResClass :shared:generateResourceAccessorsForCommonMain
-          :shared:generateExpectResourceCollectorsForCommonMain :shared:generateActualResourceCollectorsForDesktopMain
-          :shared:generateRoomMigrationTestSchemas :shared:generateOpusTestFixture :shared:kspKotlinIosSimulatorArm64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: generated
-          retention-days: 3
-          path: |
-            shared/build/generated/source/config
-            shared/build/generated/source/roomMigrationTest
-            shared/build/generated/opusTestFixture
-            shared/build/generated/ksp/iosSimulatorArm64
-            shared/build/generated/compose/resourceGenerator
   build:
-    needs: generate
+    if: github.repository == 'BierDav/Metrolist'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: generated
-          path: shared/build/generated
+      - name: Fetch what the app's Gradle build generates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Made on a Mac, because Room's code for a native target needs the iOS part of the build. README.md names the tasks.
+          gh release download ci-clr-generated -R BierDav/Metrolist -p generated-14.2.0.tar.gz -D "$RUNNER_TEMP"
+          echo "c13ad582bc89eab38ab4458cfef2f312b5f9c42bd4892310d97d9bae6aedd361  $RUNNER_TEMP/generated-14.2.0.tar.gz" | sha256sum -c
+          mkdir -p shared/build/generated && tar -xzf "$RUNNER_TEMP/generated-14.2.0.tar.gz" -C shared/build/generated
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -92,6 +60,26 @@ jobs:
         run: |
           export METROLIST_DATA="$PWD/artifacts/shared-clr-data"
           python3 eng/run-tests.py artifacts/SharedTests-clr.jsonl --cwd ../shared --jobs 4 -- dotnet "$PWD/artifacts/out/SharedTests/SharedTests.dll"
+      - name: Compile the pages and draw them
+        id: pages
+        if: steps.compile.outcome == 'success' && !cancelled()
+        working-directory: clr
+        run: |
+          eng/build.sh tests/AppPages || { tail -40 artifacts/logs/AppPages.log | cut -c1-1500; exit 1; }
+          resources=artifacts/out/AppPages/compose-resources
+          mkdir -p "$resources/composeResources" artifacts/app-pages
+          cp -R ../shared/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources "$resources/composeResources/com.metrolist.shared.generated.resources"
+          gh release download ci-clr-native-desktop -R BierDav/skiko -p libskiko-linux-x64.so -O artifacts/out/AppPages/libskiko.so
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core > /dev/null
+          export COMPOSE_RESOURCES_DIR="$PWD/$resources" METROLIST_DATA="$PWD/artifacts/pages-clr-data"
+          code=0
+          for scene in queue playlist statistics search; do
+            timeout 120 dotnet artifacts/out/AppPages/AppPages.dll /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/app-pages "$scene" > "artifacts/app-pages/$scene-clr.txt" 2>&1 || { echo "$scene: exit $?"; code=1; }
+            head -60 "artifacts/app-pages/$scene-clr.txt" | cut -c1-300
+          done
+          exit $code
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -99,9 +87,12 @@ jobs:
           path: |
             clr/artifacts/logs
             clr/artifacts/SharedTests-clr.jsonl
+            clr/artifacts/app-pages
       - uses: actions/upload-artifact@v4
-        if: steps.compile.outcome == 'success'
+        if: steps.compile.outcome == 'success' && !cancelled()
         with:
           name: shared-program
           retention-days: 7
-          path: clr/artifacts/out/SharedTests
+          path: |
+            clr/artifacts/out/SharedTests
+            clr/artifacts/out/AppPages

@@ -51,11 +51,12 @@ private fun song(i: Int) = SongItem(
 )
 
 val scenes = listOf(
-    Scene("queue", listOf(30, 60, 84, 130, 176, 240, 300), gestures {
+    Scene("queue", listOf(30, 50, 84, 130, 170, 200, 262, 300, 350), gestures {
         drag(40, 200f, 600f, 200f, 300f)                      // scroll, with a fling
         tap(100, 200f, 400f)                                  // play a track
-        drag(150, 330f, 420f, 60f, 420f)                      // swipe a track away
-        drag(200, 390f, 300f, 390f, 480f, hold = 40, steps = 20, rest = 10) // reorder by the handle
+        tap(140, 376f, 36f)                                   // unlock the queue
+        drag(180, 30f, 300f, 30f, 440f, hold = 45, steps = 30, rest = 15) // reorder by the handle that came in
+        drag(310, 330f, 560f, 60f, 560f)                      // swipe a track away
     }) { font, log ->
         var state by remember {
             mutableStateOf(QueueScreenState(tracks = List(30) { i ->
@@ -80,9 +81,9 @@ val scenes = listOf(
             }, onDismiss = { log("dismiss") })
         }
     },
-    Scene("playlist", listOf(30, 60, 90, 130), gestures {
+    Scene("playlist", listOf(30, 60, 90, 150, 180), gestures {
         drag(40, 200f, 650f, 200f, 250f)
-        tap(100, 200f, 500f)
+        tap(150, 200f, 500f)
     }) { font, log ->
         val songs = remember { List(40, ::song) }
         var current by remember { mutableStateOf<String?>("song3") }
@@ -110,9 +111,9 @@ val scenes = listOf(
             )
         }
     },
-    Scene("search", listOf(30, 60, 90, 130), gestures {
-        drag(40, 200f, 650f, 200f, 350f)
-        tap(100, 200f, 400f)
+    Scene("search", listOf(30, 60, 90, 150, 180), gestures {
+        drag(40, 200f, 650f, 200f, 550f)
+        tap(150, 200f, 300f)
     }) { font, log ->
         val found = remember {
             SearchSummaryPage(listOf(

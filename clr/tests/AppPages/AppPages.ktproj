@@ -1,0 +1,12 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Pages of the app with invented data and gestures. Takes the module from tests/SharedTests, so that one long compile serves both. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=androidx.compose.ui.ExperimentalComposeUiApi -opt-in=androidx.compose.ui.InternalComposeUiApi -opt-in=org.jetbrains.compose.resources.InternalResourceApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <KotlinCompile Remove="jvm/**/*.kt" />
+    <ProjectReference Include="$(ClrRoot)tests/SharedTests/SharedTests.ktproj" />
+  </ItemGroup>
+  <Import Project="$(ClrRoot)eng/Compose.targets" />
+</Project>

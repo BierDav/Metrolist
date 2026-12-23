@@ -27,6 +27,14 @@ eng/test-clr.sh InnerTubeXTests
 eng/suite.py Settings Immutable Glyphmind Shared     # both sides; needs kotlinc 2.5.0 in the PATH
 ```
 
+`Shared` also reads what Metrolist's own build generates. CI takes it from the release `ci-clr-generated`; to make it, on a Mac with JDK 25.0.5.1 or newer:
+
+```
+git submodule update --init metroproto
+./gradlew :shared:generateBuildConfig :shared:generateResourceAccessorsForCommonMain :shared:generateActualResourceCollectorsForDesktopMain \
+    :shared:generateRoomMigrationTestSchemas :shared:generateOpusTestFixture :shared:kspKotlinIosSimulatorArm64
+```
+
 Start Metrolist's JVM code only through `eng/isolated-java.sh`, as every script here does. The desktop classes otherwise read and write the
 profile of a Metrolist that is installed on the same computer.
 
