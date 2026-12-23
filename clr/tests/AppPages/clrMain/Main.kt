@@ -28,6 +28,9 @@ private class FrameQueue {
 /** <font> <folder> [scene]... */
 @OptIn(ExperimentalUnsignedTypes::class)
 fun main(args: Array<String>) {
+    // Dates and times follow the computer's region otherwise; the JVM side has the same one.
+    System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US")
+    System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US")
     runBlocking { loadTexts() }
     val bytes = System.IO.File.ReadAllBytes(args[0])
     val font = FontFamily(Font("page-fixture", ByteArray(bytes.size) { bytes[it].toByte() }))
@@ -40,7 +43,10 @@ fun main(args: Array<String>) {
         try {
             host.setContent { page.content(font) { println("${page.name} event: $it") } }
             page.play(
-                send = { e, t -> host.sendPointer(e.type, e.x, e.y, t, e.pointer) },
+                send = { e, t ->
+                    queue.drain()
+                    host.sendPointer(e.type, e.x, e.y, t, e.pointer)
+                },
                 draw = { frame, wanted ->
                     // A long press is a delay in real time, so frames keep to it.
                     val ahead = frame * 16_666_667L / 1_000_000L - clock.ElapsedMilliseconds

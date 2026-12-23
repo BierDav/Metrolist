@@ -103,6 +103,31 @@ internal class PlaylistPageLoader(""")],
         ("class DatabaseDowngradeException(", """private fun downgradeText(): String = runBlocking { getString(Res.string.database_downgrade) }
 
 class DatabaseDowngradeException(""")],
+    # DotKt 22: the initializer of an object calls a function that reads the object itself.
+    COMMON + "settings/AiSlopBlocklist.kt": [
+        ("    private val channelIdPattern = Regex(\"UC[A-Za-z0-9_-]{20,24}\")\n\n", ""),
+        ("object AiSlopBlocklist {", "private val channelIdPattern = Regex(\"UC[A-Za-z0-9_-]{20,24}\")\n\nobject AiSlopBlocklist {")],
+    COMMON + "api/musicvideo/MusicVideoMatcher.kt": [
+        ('    private val NON_WORD_PATTERN = Regex("[^\\\\p{L}\\\\p{M}\\\\p{N}]+")\n\n', ""),
+        ("object MusicVideoMatcher {", 'private val NON_WORD_PATTERN = Regex("[^\\\\p{L}\\\\p{M}\\\\p{N}]+")\n\nobject MusicVideoMatcher {')],
+    # DotKt 11, by design: a Boolean's text is True or False. These are stored, or compared with the text of another device.
+    COMMON + "settings/Settings.kt": [
+        ('{ "${it.id}:${it.visible}" }', '{ "${it.id}:${it.visible.kotlinText()}" }'),
+        ("settings.getBooleanOrNull(key)?.toString()", "settings.getBooleanOrNull(key)?.kotlinText()"),
+        ("legacyBoolean(value)?.toString()", "legacyBoolean(value)?.kotlinText()"),
+        ("\nimport com.metrolist.shared.", "\nimport com.metrolist.shared.utils.kotlinText\nimport com.metrolist.shared.", None)],
+    COMMON + "ui/settings/LyricsSettingsRegistration.kt": [
+        ('"$name:$selected"', '"$name:${selected.kotlinText()}"'),
+        ("\nimport com.metrolist.shared.", "\nimport com.metrolist.shared.utils.kotlinText\nimport com.metrolist.shared.", None)],
+    COMMON + "deviceconnect/DeviceConnectManager.kt": [
+        ('"$PROOF_IDENTITY|$fingerprint|$anonymous|$resolved|$hasPair"', '"$PROOF_IDENTITY|$fingerprint|${anonymous.kotlinText()}|${resolved.kotlinText()}|${hasPair.kotlinText()}"'),
+        ("\nimport com.metrolist.shared.", "\nimport com.metrolist.shared.utils.kotlinText\nimport com.metrolist.shared.", None)],
+    COMMON + "api/lyrics/MlxBuilder.kt": [('"ignore_retiming=$ignoreRetiming"', '"ignore_retiming=${if (ignoreRetiming) "true" else "false"}"')],
+    # DotKt 11: and a whole number's text has no ".0".
+    COMMON + "ui/equalizer/MetroEqScreen.kt": [
+        ("band.gain.toString()", "band.gain.kotlinText()", 0), ("item.gain.toString()", "item.gain.kotlinText()"), ("preamp.toString()", "preamp.kotlinText()"),
+        ("(round(band.q * 100) / 100).toString()", "(round(band.q * 100) / 100).kotlinText()"), ("(round(qValue * 100) / 100).toString()", "(round(qValue * 100) / 100).kotlinText()"),
+        ("\nimport com.metrolist.shared.", "\nimport com.metrolist.shared.utils.kotlinText\nimport com.metrolist.shared.", None)],
     # DotKt 67: a local function in a `for` loop.
     COMMON + "equalizer/EqualizerProfiles.kt": [("        fun after(key: String) =\n            tokens", "        val after = { key: String ->\n            tokens"),
         ("?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n", "?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n        }\n")],
@@ -172,7 +197,14 @@ internal fun <T : Any> rememberSerializable(
             ),
         init = init,
     )
-""", "StableHash.kt": '''package com.metrolist.shared.utils
+""", "KotlinText.kt": '''package com.metrolist.shared.utils
+
+internal fun Boolean.kotlinText(): String = if (this) "true" else "false"
+
+internal fun Double.kotlinText(): String = toString().let { text -> if (text.all { it.isDigit() || it == '-' }) "$text.0" else text }
+
+internal fun Float.kotlinText(): String = toString().let { text -> if (text.all { it.isDigit() || it == '-' }) "$text.0" else text }
+''', "StableHash.kt": '''package com.metrolist.shared.utils
 
 /** The number that String.hashCode() gives on the JVM and on iOS. */
 internal fun String.stableHash(): Int = fold(0) { hash, char -> 31 * hash + char.code }
@@ -188,7 +220,7 @@ out = Path("artifacts/adapted/Shared"); items = {"DotKtCommon": [], "KotlinCompi
 for source, changes in CHANGES.items():
     text = Path(source).read_text()
     for old, new, *count in changes:
-        n = text.count(old); wanted = (count or [1])[0]
+        n = text.count(old); wanted = (count or [1])[0]   # 0: every one, None: the first
         assert n == wanted if wanted else n, f"{source}: {old!r} is there {n} times"
         text = text.replace(old, new, 1 if wanted is None else -1)
     target = out / source.removeprefix(SRC); write(target, text)

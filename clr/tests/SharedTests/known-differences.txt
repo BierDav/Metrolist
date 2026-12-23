@@ -1,0 +1,4 @@
+# Tests of the shared module that differ between the JVM and .NET, and why. eng/failures.py reads this list.
+DeviceConnectManagerIntegrationTest.manualConnectionUsesTheListenerWithoutDiscoveryAndReconnectsWithSavedProofs: needs the device server, which this build doesn't have on .NET
+DeviceConnectManagerIntegrationTest.discoveryRestartDropsMissingPeerWithoutDisconnectingLivePeer: needs the device server
+DeviceConnectManagerIntegrationTest.discoveredPairedDeviceAutoConnectsButUnpairedNeverDoes: needs the device server
