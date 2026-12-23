@@ -1,0 +1,82 @@
+name: Metrolist Compose pages on .NET
+on:
+  push:
+    branches: [clr/dotkt]
+    paths: ['clr/tests/Pages/**', 'clr/eng/page*.py', 'clr/eng/pages-clr.sh', '.github/workflows/clr-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pages:
+    if: github.repository == 'BierDav/Metrolist'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: BierDav/dotktx.compose.tizen
+          ref: 9c15b8bb5004f76f75e7184e3796375952db73f0
+          path: tizen
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          check-latest: true
+      - name: Generate the app's resource accessors and catalogs
+        run: |
+          ./gradlew --no-daemon :shared:generateComposeResClass :shared:generateResourceAccessorsForCommonMain :shared:desktopProcessResources
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Fetch build 6, Compose and Skia
+        working-directory: clr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/feed
+          gh release download ci-clr-patched-sdk -R BierDav/dotkt -p '*-bierdav.6.nupkg' -D artifacts/feed
+          gh release download ci-clr-compose-ui-94 -R BierDav/dotktx.compose -p '*.nupkg' -D artifacts/feed
+          gh release download ci-clr-native-desktop -R BierDav/skiko -p libskiko-linux-x64.so -O artifacts/libskiko.so
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 fonts-dejavu-core
+      - name: Render with the JIT
+        working-directory: clr
+        run: eng/pages-clr.sh /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/libskiko.so
+      - name: Compile with NativeAOT
+        working-directory: clr
+        run: |
+          d="$PWD/artifacts/out/Pages"
+          dotnet run --project ../tizen/samples/kotlin-hello/AotRoots -- "$d" "$PWD/artifacts/roots.rd.xml" | tail -3
+          dotnet publish tests/Pages/Aot -c Release -r linux-x64 -o artifacts/aot \
+            -p:KotlinDir="$d" -p:KotlinRoots="$PWD/artifacts/roots.rd.xml" > artifacts/publish.log || {
+            grep -v 'warning IL' artifacts/publish.log | tail -60
+            exit 1
+          }
+      - name: Run the same click and compare every captured frame
+        working-directory: clr
+        run: |
+          cp artifacts/libskiko.so artifacts/aot/
+          mkdir artifacts/native
+          export COMPOSE_RESOURCES_DIR="$PWD/../shared/build/processedResources/desktop/main"
+          timeout 90 artifacts/aot/PagesAot /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/native
+          for name in notifications transition finish; do
+            cmp "artifacts/pages/$name-clr.png" "artifacts/native/$name-clr.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages
+          path: |
+            clr/artifacts/pages/*.png
+            clr/artifacts/native/*.png
+            clr/artifacts/logs/Pages.log
+            clr/artifacts/publish.log

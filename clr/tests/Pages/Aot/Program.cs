@@ -1,0 +1,1 @@
+pages.MainKt.Main(args);

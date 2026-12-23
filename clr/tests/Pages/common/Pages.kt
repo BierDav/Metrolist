@@ -1,0 +1,70 @@
+package pages
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.text.font.FontFamily
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
+import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.onboarding.OnboardingContent
+import com.metrolist.shared.ui.onboarding.OnboardingPage
+import com.metrolist.shared.ui.onboarding.OnboardingPageContent
+import org.jetbrains.compose.resources.stringResource
+
+const val WIDTH = 420
+const val HEIGHT = 760
+
+/** Supply only the two page models. No app startup, accounts, images or platform permission requests. */
+@Composable
+fun Pages(font: FontFamily, finish: Boolean, nextPage: () -> Unit) {
+    val dispatcher = rememberNavigationEventDispatcherOwner(parent = null)
+    CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides dispatcher) {
+        MaterialTheme(typography = Typography(fontFamily = font)) {
+            Surface {
+                val model = OnboardingPageContent(
+                    page = if (finish) OnboardingPage.FINISH else OnboardingPage.NOTIFICATIONS,
+                    title = stringResource(if (finish) Res.string.onboarding_finish_title else Res.string.onboarding_notifications_title),
+                    description = stringResource(if (finish) Res.string.onboarding_finish_description else Res.string.onboarding_notifications_description),
+                    icon = if (finish) MetrolistIcons.Filled.Check else MetrolistIcons.Outlined.NotificationsNone,
+                    step = if (finish) 2 else 1,
+                    stepCount = 2,
+                    primaryLabel = stringResource(if (finish) Res.string.done else Res.string.yes),
+                    secondaryLabel = if (finish) null else stringResource(Res.string.no),
+                    isWorking = false,
+                    error = null,
+                    backLabel = stringResource(Res.string.back),
+                    onPrimary = nextPage,
+                    onSecondary = nextPage,
+                    onBack = null,
+                )
+                OnboardingContent(model, welcomeContent = { _: Modifier -> }, featureContent = {})
+            }
+        }
+    }
+}
+
+fun pageName(frame: Int): String = when (frame) {
+    30 -> "notifications"
+    43 -> "transition"
+    90 -> "finish"
+    else -> error("Unrecorded frame $frame")
+}
+
+/** Click inside the first page's primary button, then move out of the way. */
+fun sendInput(frame: Int, send: (PointerEventType, Float, Float, Long) -> Unit) {
+    val time = frame * 16_666_667L / 1_000_000L
+    when (frame) {
+        31 -> {
+            send(PointerEventType.Move, 275f, 716f, time)
+            send(PointerEventType.Press, 275f, 716f, time + 1)
+        }
+        34 -> send(PointerEventType.Release, 275f, 716f, time)
+        35 -> send(PointerEventType.Move, 10f, 10f, time)
+    }
+}
