@@ -5,10 +5,14 @@
     <AssemblyName>SharedTests</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <KotlinCompile Include="*.kt;java/*.kt;$(ClrRoot)artifacts/generated/SharedModuleTests/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)artifacts/generated/SharedModuleTests/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)../shared/build/generated/opusTestFixture/**/*.kt;$(ClrRoot)../shared/build/generated/source/roomMigrationTest/kotlin/**/*.kt" />
     <KotlinCompile Include="$(ClrRoot)support/runner/common/*.kt;$(ClrRoot)support/runner/clr/*.kt" />
     <ProjectReference Include="$(ClrRoot)support/KotlinTest/KotlinTest.ktproj;$(ClrRoot)support/CoroutinesTest/CoroutinesTest.ktproj" />
   </ItemGroup>
   <Import Project="$(ClrRoot)artifacts/generated/SharedModuleTests/Tests.targets" />
   <Import Project="$(ClrRoot)Shared/Shared.targets" />
+  <PropertyGroup>
+    <DotKtKotcOptions>$(DotKtKotcOptions) -Xallow-kotlin-package</DotKtKotcOptions>
+  </PropertyGroup>
 </Project>

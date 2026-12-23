@@ -17,7 +17,7 @@
     <KotlinCompile Include="@(DotKtCommon)" />
     <KotlinCompile Include="$(Src)skikoMain/kotlin/**/*.kt" />
     <KotlinCompile Include="$(Res)desktopMainResourceCollectors/**/*.kt" />
-    <KotlinCompile Include="$(ClrRoot)Shared/clrMain/**/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)Shared/clrMain/**/*.kt" Condition="'$(MSBuildProjectName)' != 'Shared'" />
     <!-- Files of the other platforms that need nothing from them. -->
     <_Ios Include="playback/VideoPlayer;remoteapi/RemoteApiServer;ui/utils/BlurCompat;ui/utils/ArtworkBlur;ui/utils/Clipboard;ui/components/TrackMarquee;listentogether/network/ListenTogetherMessageCodec;youtube/extraction/models/ProgressiveAudio" />
     <_Desktop Include="utils/Logger;utils/BlockScreenshots;ui/components/lyrics/LyricsDisplaySync;ui/haptics/HapticFeedback" />
@@ -42,5 +42,8 @@
     <PackageReference Include="DotKtX.Coil3;DotKtX.Coil3.Compose;DotKtX.Coil3.Network;DotKtX.Koin.Core;DotKtX.Okio" Version="$(PortVersion)" />
   </ItemGroup>
   <Import Project="$(ClrRoot)eng/Ports.targets" />
+  <ItemGroup>
+    <PackageReference Remove="DotKtX.Coroutines;DotKtX.AtomicFU" />
+  </ItemGroup>
   <Import Project="$(ClrRoot)eng/Compose.targets" />
 </Project>

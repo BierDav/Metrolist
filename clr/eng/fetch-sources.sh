@@ -10,7 +10,7 @@ fetch() { # <folder> <repository> <commit> [sparse path]...
 }
 fetch quackjs BierDav/quackjs 810732b292b9ddb6429f3797a3b611fb3f80c256 &
 fetch innertubex BierDav/innertubex fe1f0ffc5670a8c2d3be0e42ec05cc7d2374779c &
-fetch ktor BierDav/ktor fdbd7d1736153aec781a52770ad9653fbd411751 ktor-client &
+fetch ktor BierDav/ktor 997e9dac24bc733d9981a021982f4e7c725884b6 ktor-client &
 fetch kotlinx.coroutines Kotlin/kotlinx.coroutines 8564f65764d3d05893cec026c6e94250e2b23874 kotlinx-coroutines-test &
 # The libraries of suites.json, unchanged; their workarounds are in suites.json.
 fetch settings russhwolf/multiplatform-settings a52f0a160f37b4cf02823968c8dccadb505349f4 &
