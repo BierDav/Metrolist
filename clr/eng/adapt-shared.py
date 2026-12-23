@@ -30,6 +30,8 @@ CHANGES = {
     }
 
     fun syncInput() {""")],
+    # DotKt 89: a bound function reference in the argument of the crossinline onDispose.
+    COMMON + "ui/mobile/MobileApp.kt": [("onDispose { entry?.let(detailStates::detach) }", "onDispose { entry?.let { detailStates.detach(it) } }")],
     # DotKt 67: a local function in a `for` loop.
     COMMON + "equalizer/EqualizerProfiles.kt": [("        fun after(key: String) =\n            tokens", "        val after = { key: String ->\n            tokens"),
         ("?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n", "?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n        }\n")],
