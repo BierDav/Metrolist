@@ -49,11 +49,20 @@ fun Pages(font: FontFamily, finish: Boolean, nextPage: () -> Unit) {
     }
 }
 
-fun pageName(frame: Int): String = when (frame) {
+/** The first page at rest, every frame of the short fade and scale after the click, and the second page at rest. */
+fun pageName(frame: Int): String? = when (frame) {
     30 -> "notifications"
-    43 -> "transition"
+    in 35..46 -> "transition-$frame"
     90 -> "finish"
-    else -> error("Unrecorded frame $frame")
+    else -> null
+}
+
+/** Fails when the recorded frames miss the transition: then the comparison would only cover two still pages. */
+fun checkTransition(pictures: Map<String, ByteArray>) {
+    val ends = listOf(pictures.getValue("notifications"), pictures.getValue("finish"))
+    val between = pictures.filterKeys { it.startsWith("transition") }.filterValues { png -> ends.none(png::contentEquals) }
+    check(between.size >= 3) { "Only ${between.size} frames show the transition: ${between.keys}" }
+    println("frames within the transition: ${between.keys.joinToString()}")
 }
 
 /** Click inside the first page's primary button, then move out of the way. */
