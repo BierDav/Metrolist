@@ -12,12 +12,38 @@ CHANGES = {
     "external/kotlinx.coroutines/kotlinx-coroutines-test/common/src/TestDispatcher.kt": ("coroutines-test/TestDispatcher.kt", [
         ("CoroutineDispatcher(), Delay, DelayWithTimeoutDiagnostics {", "CoroutineDispatcher(), Delay {"),
         ("    public override fun timeoutMessage(", "    public fun timeoutMessage(")]),
+    # DotKt 14 (fixed in 0.9.42-beta1, not in build 6): a class that implements ComparableTimeMark. Nothing here uses asTimeSource().
+    "external/datetime/core/common/src/Clock.kt": ("datetime/Clock.kt", [
+        ("@ExperimentalTime\nprivate class InstantTimeMark", "/*\nprivate class InstantTimeMark"),
+        ("            instant1 - instant2\n    }\n}\n", "            instant1 - instant2\n    }\n}\n*/\n"),
+        ("InstantTimeMark(now(), this@asTimeSource)", 'TODO("DotKt 14")')]),
+    # DotKt 88: a suspend lambda in a crossinline lambda, here `onDispose { scope.launch { } }`.
+    "external/maven/reorderable/commonMain/sh/calvin/reorderable/draggable.kt": ("reorderable/draggable.kt", [
+        ("""        onDispose {
+            if (dragStarted) {
+                dragInteractionStart?.also {
+                    coroutineScope.launch {
+                        interactionSource?.emit(DragInteraction.Cancel(it))
+                    }
+                }
+""", """        onDispose {
+            if (dragStarted) {
+                dragInteractionStart?.also { coroutineScope.emitCancel(interactionSource, it) }
+""")], """
+private fun kotlinx.coroutines.CoroutineScope.emitCancel(source: MutableInteractionSource?, start: DragInteraction.Start) {
+    launch { source?.emit(DragInteraction.Cancel(start)) }
 }
-for source, (target, changes) in CHANGES.items():
+"""),
+    # Not a bug: String.toLowerCase() is an error since Kotlin 2.1.
+    **{f"external/maven/markdown/commonMain/org/intellij/markdown/{f}": ("markdown/" + f.rsplit("/", 1)[1], [("tagName.toLowerCase()", "tagName.lowercase()")])
+       for f in ("lexer/_MarkdownLexer.kt", "flavours/space/lexer/_SFMLexer.kt", "flavours/gfm/lexer/_GFMLexer.kt")},
+}
+for source, (target, changes, *more) in CHANGES.items():
     text = (CLR / source).read_text()
-    for old, new in changes:
-        assert text.count(old) == 1, f"{source}: {old!r} is there {text.count(old)} times"
+    for old, new, *count in changes:
+        assert text.count(old) == (count or [1])[0], f"{source}: {old!r} is there {text.count(old)} times"
         text = text.replace(old, new)
+    text += "".join(more)
     out = CLR / "artifacts/adapted" / target
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists() or out.read_text() != text: out.write_text(text)

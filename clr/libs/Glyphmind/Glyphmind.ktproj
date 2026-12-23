@@ -1,0 +1,17 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- glyphmind 0.2.0, the romanizer. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Metro.Glyphmind</AssemblyName>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform </DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(ClrRoot)external/glyphmind/src/commonMain/kotlin/**/*.kt" Exclude="$(ClrRoot)external/glyphmind/src/commonMain/kotlin/meow/nyx/glyphmind/HangulRomanizer.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+    <DotKtCommon Include="$(ClrRoot)artifacts/adapted/Glyphmind/HangulRomanizer.kt" />
+    <KotlinCompile Include="$(ClrRoot)artifacts/adapted/Glyphmind/HangulRomanizer.kt" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.Kotlinx.Io" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Kotlinx.Io.Bytestring" Version="$(PortVersion)" />
+  </ItemGroup>
+</Project>

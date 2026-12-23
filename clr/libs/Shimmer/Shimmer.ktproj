@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- compose-shimmer 1.5.0. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Metro.Shimmer</AssemblyName>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform </DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(ClrRoot)external/maven/compose-shimmer/commonMain/**/*.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+    <KotlinCompile Include="$(ClrRoot)external/maven/compose-shimmer/skikoMain/**/*.kt" />
+  </ItemGroup>
+  <Import Project="../../eng/Compose.targets" />
+</Project>

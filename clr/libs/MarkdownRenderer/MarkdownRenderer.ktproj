@@ -1,0 +1,17 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- multiplatform-markdown-renderer 0.46.0 with its material3 and coil3 modules. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Metro.MarkdownRenderer</AssemblyName>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalMultiplatform </DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(ClrRoot)external/maven/multiplatform-markdown-renderer/commonMain/**/*.kt;$(ClrRoot)external/maven/multiplatform-markdown-renderer-m3/commonMain/**/*.kt;$(ClrRoot)external/maven/multiplatform-markdown-renderer-coil3/commonMain/**/*.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+    <KotlinCompile Include="$(ClrRoot)external/maven/multiplatform-markdown-renderer/nativeMain/**/*.kt" />
+    <ProjectReference Include="../Markdown/Markdown.ktproj" />
+    <ProjectReference Include="../Immutable/Immutable.ktproj" />
+    <PackageReference Include="DotKtX.Coil3.Compose" Version="$(PortVersion)" />
+  </ItemGroup>
+  <Import Project="../../eng/Compose.targets" />
+</Project>
