@@ -52,6 +52,31 @@ CHANGES = {
     COMMON + "state/SongLikeState.kt": [
         ("SongLikeSnapshotWriter(scope, ::persistSnapshot)", "SongLikeSnapshotWriter(scope) { persistSnapshot(it) }"),
         ("combine(likedSongs, remotePreview, ::toLikedSongsDisplay)", "combine(likedSongs, remotePreview) { songs, preview -> toLikedSongsDisplay(songs, preview) }")],
+    # DotKt 93: the argument of the crossinline onDispose reads a property that returns T of a generic class of another assembly.
+    COMMON + "ui/screens/LibraryContent.kt": [("""        onDispose {
+            val pending = pendingOrderState.value
+            if (pending != savedManualOrder) saveManualOrder(pending)
+        }
+""", """        val saveOrder: () -> Unit = {
+            val pending = pendingOrderState.value
+            if (pending != savedManualOrder) saveManualOrder(pending)
+        }
+        onDispose { saveOrder() }
+""")],
+    COMMON + "remoteapi/RemoteApiHost.kt": [
+        ("            if (RemoteApiStatus.state.value is RemoteApiState.Running) RemoteApiStatus.update(RemoteApiState.Stopped)\n",
+         "            RemoteApiStatus.stopIfRunning()\n"),
+        ("""    internal fun update(state: RemoteApiState) {
+        _state.value = state
+    }
+""", """    internal fun update(state: RemoteApiState) {
+        _state.value = state
+    }
+
+    internal fun stopIfRunning() {
+        if (state.value is RemoteApiState.Running) update(RemoteApiState.Stopped)
+    }
+""")],
     # DotKt 20: a suspend lambda in the arguments of this(...) or of a superclass constructor.
     COMMON + "viewmodels/PlaylistPageLoader.kt": [
         ("""        { repository.getPlaylistPages(playlistId, applyContentFilters = false).first() },
