@@ -7,6 +7,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.Font
 import java.io.File
 import java.util.concurrent.FutureTask
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import javax.swing.SwingUtilities
 
 /** Compose's delayed callbacks come on this thread, so the scene has to live there too. */
@@ -14,6 +16,7 @@ private fun <T> onUi(block: () -> T): T = FutureTask(block).also(SwingUtilities:
 
 /** <font> <folder> [scene]... */
 fun main(args: Array<String>) {
+    runBlocking(Dispatchers.Default) { loadTexts() }
     val font = FontFamily(Font("page-fixture", File(args[0]).readBytes()))
     for (page in scenes.filter { args.size < 3 || it.name in args.drop(2) }) {
         val scene = onUi { ImageComposeScene(WIDTH, HEIGHT) { page.content(font) { println("${page.name} event: $it") } } }

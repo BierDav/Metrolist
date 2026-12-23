@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# app-pages-jvm.sh <font.ttf> [scene]...: draws the pages of tests/AppPages with the app's desktop classes into artifacts/app-pages, and writes what they report to jvm.txt.
+# app-pages-jvm.sh <font.ttf> [scene]...: draws the pages of tests/AppPages with the app's desktop classes into artifacts/app-pages, and what they report into <scene>-jvm.txt.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 dest=artifacts/app-pages; mkdir -p "$dest"
@@ -8,4 +8,6 @@ swing="$(find ~/.gradle/caches/modules-2 -name 'kotlinx-coroutines-swing-1.11.0.
 cp="$swing:$(tr ':' '\n' < artifacts/shared-classpath.txt | grep -v kotlinx-coroutines-test | paste -sd: -)"; font="$1"; shift
 kotlinc -nowarn -jvm-target 21 -classpath "$cp" -Xplugin="$(dirname "$(command -v kotlinc)")/../lib/compose-compiler-plugin.jar" \
     tests/AppPages/{common,jvm}/*.kt -d "$dest/pages.jar"
-eng/isolated-java.sh -Djava.awt.headless=true --enable-native-access=ALL-UNNAMED -cp "$dest/pages.jar:$cp" apppages.MainKt "$font" "$dest" "$@" | tee "$dest/jvm.txt"
+names=("$@"); [[ $# -gt 0 ]] || names=(queue playlist statistics search)
+printf '%s\n' "${names[@]}" | xargs -P 2 -I{} sh -c 'eng/isolated-java.sh -Djava.awt.headless=true --enable-native-access=ALL-UNNAMED -cp "$1" apppages.MainKt "$2" "$3" {} > "$3/{}-jvm.txt" 2>&1 || echo "{}: exit $?"' _ "$dest/pages.jar:$cp" "$font" "$dest"
+for name in "${names[@]}"; do cat "$dest/$name-jvm.txt"; done
