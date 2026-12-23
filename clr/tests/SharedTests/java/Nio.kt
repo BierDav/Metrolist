@@ -5,6 +5,8 @@ import java.io.File
 class Path(
     private val path: String,
 ) {
+    fun resolve(child: String): Path = Path(System.IO.Path.Combine(path, child))
+
     fun toFile(): File = File(path)
 
     override fun toString(): String = path
@@ -15,8 +17,6 @@ class Path(
 }
 
 object Files {
-    private var count = 0
-
     fun createTempDirectory(prefix: String): Path = Path(System.IO.Directory.CreateTempSubdirectory(prefix).FullName)
 
     fun createTempFile(

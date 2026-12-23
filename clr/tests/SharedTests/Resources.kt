@@ -1,7 +1,7 @@
 package com.metrolist.shared
 
-/** The desktop tests' resources, read from the checkout; the tests run in clr/. */
-internal fun resourceText(name: String): String = System.IO.File.ReadAllText("../shared/src/desktopTest/resources" + name)
+/** The desktop tests' resources, read from the checkout; the tests run in shared/. */
+internal fun resourceText(name: String): String = System.IO.File.ReadAllText("src/desktopTest/resources" + name)
 
 /** A private property's field. */
 internal fun field(

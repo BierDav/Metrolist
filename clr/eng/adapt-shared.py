@@ -13,6 +13,23 @@ CHANGES = {
         ("Settings.shared.lyricsAiSystemPrompt\n                .hashCode()", "Settings.shared.lyricsAiSystemPrompt\n                .stableHash()"),
         ("\nimport com.metrolist.shared.utils.", "\nimport com.metrolist.shared.utils.stableHash\nimport com.metrolist.shared.utils.", None)],
     COMMON + "ui/utils/ShapeUtils.kt": [("seed.hashCode()", "com.metrolist.shared.utils.StableHash.of(seed)")],
+    # DotKt 17: a function reference converted to FlowCollector across assemblies.
+    COMMON + "youtube/playback/DefaultStreamResolver.kt": [
+        ("flow.collect(::invalidateNetworkScope)", "flow.collect { invalidateNetworkScope(it) }")],
+    # DotKt 88: onDispose takes a crossinline callback. Keep the suspend lambda outside it.
+    COMMON + "ui/components/lyrics/LyricsEditorScreen.kt": [
+        ("""            scope.launch {
+                autosave.flush()
+                scope.cancel()
+            }""", "            scope.finishAutosave(autosave)"),
+        ("    fun syncInput() {", """    fun CoroutineScope.finishAutosave(pending: LyricsEditorAutosave) {
+        launch {
+            pending.flush()
+            this@finishAutosave.cancel()
+        }
+    }
+
+    fun syncInput() {""")],
     # DotKt 67: a local function in a `for` loop.
     COMMON + "equalizer/EqualizerProfiles.kt": [("        fun after(key: String) =\n            tokens", "        val after = { key: String ->\n            tokens"),
         ("?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n", "?.let { tokens.getOrNull(it + 1)?.toDoubleOrNull() }\n        }\n")],

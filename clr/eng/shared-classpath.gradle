@@ -1,0 +1,14 @@
+// Take the classpath, including generated fixtures, from the app's own desktop test task.
+gradle.beforeProject { project ->
+    if (project.path == ':shared') {
+        project.tasks.register('clrDesktopClasspath') {
+            def tests = project.tasks.named('desktopTest')
+            dependsOn { tests.get().classpath }
+            doLast {
+                def out = project.rootProject.file('clr/artifacts/shared-classpath.txt')
+                out.parentFile.mkdirs()
+                out.text = tests.get().classpath.filter { it.exists() }.asPath
+            }
+        }
+    }
+}
