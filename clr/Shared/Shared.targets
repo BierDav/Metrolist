@@ -19,9 +19,9 @@
     <KotlinCompile Include="$(Res)desktopMainResourceCollectors/**/*.kt" />
     <KotlinCompile Include="$(ClrRoot)Shared/clrMain/**/*.kt" Condition="'$(MSBuildProjectName)' != 'Shared'" />
     <!-- Files of the other platforms that need nothing from them. -->
-    <_Ios Include="playback/VideoPlayer;remoteapi/RemoteApiServer;ui/utils/ArtworkBlur;ui/utils/Clipboard;ui/components/TrackMarquee;listentogether/network/ListenTogetherMessageCodec;youtube/extraction/models/ProgressiveAudio" />
+    <_Ios Include="playback/VideoPlayer;remoteapi/RemoteApiServer;ui/utils/ArtworkBlur;ui/utils/Clipboard;listentogether/network/ListenTogetherMessageCodec;youtube/extraction/models/ProgressiveAudio" />
     <_Desktop Include="ui/utils/BlurCompat;utils/Logger;utils/BlockScreenshots;ui/components/lyrics/LyricsDisplaySync;ui/haptics/HapticFeedback" />
-    <_Jvm Include="ui/mobile/MobileAnimatedCoverVideo;ui/mobile/MobileMusicVideoSurface;ui/settings/IosAppIcons;ui/settings/IosSettingsHost" />
+    <_Jvm Include="ui/components/TrackMarquee;ui/mobile/MobileAnimatedCoverVideo;ui/mobile/MobileMusicVideoSurface;ui/settings/IosAppIcons;ui/settings/IosSettingsHost" />
     <KotlinCompile Include="@(_Ios->'$(Src)iosMain/kotlin/com/metrolist/shared/%(Identity).ios.kt')" />
     <KotlinCompile Include="@(_Desktop->'$(Src)desktopMain/kotlin/com/metrolist/shared/%(Identity).desktop.kt')" />
     <KotlinCompile Include="@(_Jvm->'$(Src)jvmSharedMain/kotlin/com/metrolist/shared/%(Identity).jvm.kt')" />
