@@ -72,9 +72,8 @@ jobs:
           mkdir artifacts/native
           export COMPOSE_RESOURCES_DIR="$PWD/../shared/build/processedResources/desktop/main"
           timeout 90 artifacts/aot/PagesAot /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf artifacts/native
-          for name in notifications transition finish; do
-            cmp "artifacts/pages/$name-clr.png" "artifacts/native/$name-clr.png"
-          done
+          test "$(ls artifacts/pages/*-clr.png | wc -l)" = 14
+          for picture in artifacts/pages/*-clr.png; do cmp "$picture" "artifacts/native/$(basename "$picture")"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

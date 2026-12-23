@@ -12,6 +12,7 @@ import java.io.File
 fun main(args: Array<String>) {
     val font = FontFamily(Font("page-fixture", File(args[0]).readBytes()))
     val finish = mutableStateOf(false)
+    val pictures = mutableMapOf<String, ByteArray>()
     val scene = ImageComposeScene(WIDTH, HEIGHT) {
         Pages(font, finish.value) { finish.value = true }
     }
@@ -20,12 +21,14 @@ fun main(args: Array<String>) {
             if (frame in 31..35) sendInput(frame) { type, x, y, t -> scene.sendPointerEvent(type, Offset(x, y), timeMillis = t) }
             if (frame == 90) check(finish.value) { "The primary button did not advance to the next page" }
             scene.render(frame * 16_666_667L).use { image ->
-                if (frame == 30 || frame == 43 || frame == 90) {
-                    val file = File(args[1], "${pageName(frame)}-jvm.png")
-                    file.writeBytes(checkNotNull(image.encodeToData()).bytes)
+                pageName(frame)?.let { page ->
+                    val png = checkNotNull(image.encodeToData()).bytes
+                    File(args[1], "$page-jvm.png").writeBytes(png)
+                    pictures[page] = png
                 }
             }
         }
+        checkTransition(pictures)
     } finally {
         scene.close()
     }

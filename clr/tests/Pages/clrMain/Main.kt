@@ -41,6 +41,7 @@ fun main(args: Array<String>) {
     val bytes = System.IO.File.ReadAllBytes(args[0])
     val font = FontFamily(Font("page-fixture", ByteArray(bytes.size) { bytes[it].toByte() }))
     val finish = mutableStateOf(false)
+    val pictures = mutableMapOf<String, ByteArray>()
     val queue = FrameQueue()
     val host = ClrComposeHost(post = { queue.post(it) }, widthPx = WIDTH, heightPx = HEIGHT)
     val surface = Surface.makeRasterN32Premul(WIDTH, HEIGHT)
@@ -52,13 +53,14 @@ fun main(args: Array<String>) {
             queue.drain()
             surface.canvas.clear(0)
             host.render(surface.canvas, frame * 16_666_667L)
-            if (frame == 30 || frame == 43 || frame == 90) {
-                val name = "${pageName(frame)}-clr.png"
+            pageName(frame)?.let { page ->
+                val name = "$page-clr.png"
                 val png = surface.makeImageSnapshot().encodeToData()!!.bytes
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(args[1], name), UByteArray(png.size) { png[it].toUByte() })
-                println(name)
+                pictures[page] = png
             }
         }
+        checkTransition(pictures)
     } finally {
         host.close()
         surface.close()
