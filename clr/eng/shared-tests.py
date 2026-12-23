@@ -5,14 +5,14 @@ import os, re, subprocess, sys
 from pathlib import Path
 CLR = Path(__file__).resolve().parent.parent; os.chdir(CLR)
 SRC = Path("../shared/src"); PKG = "kotlin/com/metrolist/shared/"
-# From desktopTest: what needs no more of Java than that. Left out: cast, JmDNS, FFmpeg, key stores, Linux's secret service, ktor's server, the JVM Spotify client,
+# From desktopTest: what needs no more of Java than that. Left out: cast, JmDNS, FFmpeg, key stores, Linux's secret service, the JVM Spotify client,
 # and tests of jvmSharedMain (reading a backup or a playlist from an InputStream).
 DESKTOP = """api/GreyedAlbumTest api/PlaylistHeaderTest api/UnavailablePlaylistTest api/PlaylistCopyImportTest api/lyrics/MlxLyricsTest
 backup/BackupDatabaseValidationTest backup/LegacyBackupConversionTest backup/LegacyBackupDataMigrationTest
 db/DatabaseTransactionTest db/DesktopDatabaseMigrationTest db/ExplicitnessMigrationTest db/HistoryIndexMigrationTest db/HistorySchemaMigrationTest
 db/ImportTrackMatchMigrationTest db/LegacyLyricsProtectionTest db/LegacyUserLyricsRecoveryTest db/PlaylistLibraryIndexMigrationTest
 db/PlaylistMembershipRepairTest db/PlaylistMigrationTest db/SongMetadataMigrationTest db/SpeedDialVideoTypeMigrationTest
-deviceconnect/DeviceConnectManagerIntegrationTest
+deviceconnect/DeviceConnectManagerIntegrationTest deviceconnect/LocalDeviceServerTest
 playlistimport/SpotifyUrlPlaylistImporterTest playlistimport/TidalCollectionImporterTest playlistimport/TidalTrackImporterTest
 youtube/innertube/LoginTokenParsingRegressionTest""".split()
 # [regular expression, replacement]: .NET has no class loader, and here is no JUnit.
@@ -28,6 +28,10 @@ CHANGES = [(r'@Volatile\b', '@kotlin.concurrent.Volatile'),
            (r'\bSystem\.currentTimeMillis\(\)', 'kotlin.time.Clock.System.now().toEpochMilliseconds()'),
            # String.hashCode() is another number in every .NET process.
            (r'signature\.hashCode\(\)', 'signature.fold(0) { hash, char -> 31 * hash + char.code }'),
+           # Only Metrolist's release tests set that property.
+           (r'(?s)    @BeforeTest\n    fun verifyReflectionFreeRuntime\(\) \{.*?\n    \}\n', ''),
+           # Our port of ktor's client doesn't put the brackets around an IPv6 address.
+           (r'"::1"', '"[::1]"'),
            # DotKt 62: combine over a list of flows of a value type.
            (r'combine\(links\.map \{ it\.closedState \}\) \{ closed -> closed\.count \{ !it \} \}',
             'combine(links.map { link -> flow { link.closedState.collect { emit(if (it) "closed" else "open") } } }) { states -> states.count { it == "open" } }'),
