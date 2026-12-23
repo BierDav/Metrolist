@@ -1,0 +1,20 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- innertubex' own common tests. They read internal declarations, so its sources are compiled in. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>InnerTubeXTests</AssemblyName>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.ExperimentalStdlibApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(InnerTubeXRoot)src/commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+    <KotlinCompile Include="../../InnerTubeX/clrMain/*.kt" />
+    <KotlinCompile Include="$(InnerTubeXRoot)src/commonTest/kotlin/**/*.kt;$(InnerTubeXRoot)src/jvmCommonTest/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(ClrRoot)support/runner/common/*.kt;$(ClrRoot)support/runner/clr/*.kt;$(ClrRoot)artifacts/generated/InnerTubeXTests/*.kt" />
+    <ProjectReference Include="../../QuackJs/QuackJs.ktproj" />
+    <ProjectReference Include="../../support/KtorExtras/KtorExtras.ktproj" />
+    <ProjectReference Include="../../support/KotlinTest/KotlinTest.ktproj" />
+    <ProjectReference Include="../../support/CoroutinesTest/CoroutinesTest.ktproj" />
+  </ItemGroup>
+  <Import Project="../../eng/Ports.targets" />
+</Project>

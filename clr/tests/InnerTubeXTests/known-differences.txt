@@ -1,0 +1,6 @@
+# Tests that differ from the JVM for a known reason. failures.py reports a test that is not here, and one that is here and passes.
+ExtractionFoundationTest.contentHintsDiagnosticDoesNotExposeEndpointParams: by design, a Boolean prints as True
+PlayerClientDirectorTest.playerDiagnosticsClassifyObservedTransportFields: by design, a Boolean prints as True
+InnerTubeExtractorTest.stageDiagnosticsExcludeProviderAndConfigExceptionMessages: by design, e::class.simpleName of an IllegalStateException is InvalidOperationException
+RestrictedHttpCompressionTest.isolatedFetchNegotiatesGzipWithoutInheritingCredentials: the ktor port has no gzip, its GZipEncoder passes the bytes on
+RestrictedHttpCompressionTest.decodedBodyStillObeysTheByteLimit: the ktor port has no gzip, its GZipEncoder passes the bytes on

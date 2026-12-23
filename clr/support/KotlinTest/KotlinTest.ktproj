@@ -1,0 +1,7 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- The parts of kotlin.test that the suites here need. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <DotKtKotcOptions>-Xallow-kotlin-package</DotKtKotcOptions>
+  </PropertyGroup>
+</Project>

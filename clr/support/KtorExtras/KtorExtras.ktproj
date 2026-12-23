@@ -1,0 +1,17 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Two ktor modules that the CLR port of ktor (BierDav/ktor) does not have: ktor-client-mock and ktor-client-encoding, unchanged. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>KtorExtras</AssemblyName>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=io.ktor.utils.io.InternalAPI -opt-in=kotlin.ExperimentalMultiplatform</DotKtKotcOptions>
+    <_Client>$(KtorSource)ktor-client/</_Client>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(_Client)ktor-client-mock/common/src/**/*.kt;$(_Client)ktor-client-plugins/ktor-client-encoding/common/src/**/*.kt" />
+    <!-- eng/adapt-sources.py: a copy with a workaround. -->
+    <DotKtCommon Remove="$(_Client)ktor-client-mock/common/src/io/ktor/client/engine/mock/MockEngine.kt" />
+    <DotKtCommon Include="$(ClrRoot)artifacts/adapted/ktor/MockEngine.kt" />
+    <KotlinCompile Include="@(DotKtCommon)" />
+  </ItemGroup>
+  <Import Project="../../eng/Ports.targets" />
+</Project>

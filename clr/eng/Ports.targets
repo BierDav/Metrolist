@@ -1,0 +1,23 @@
+<Project>
+  <!-- coroutines, serialization (with its compiler plugin) and ktor for .NET. -->
+  <ItemGroup>
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <PackageReference Include="DotKtX.Serialization.Core" Version="$(DotKtXSerializationVersion)" />
+    <PackageReference Include="DotKtX.Serialization.Json" Version="$(DotKtXSerializationVersion)" />
+    <PackageReference Include="DotKtX.Kotlinx.Io" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Kotlinx.Io.Bytestring" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Client" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Client.Plugins.Contentnegotiation" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Serialization.Kotlinx.Json" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Serialization" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Http" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Http.Cio" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Util" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Utils.Io" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Events" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Websocket" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Websocket.Serialization" Version="$(PortVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Sse" Version="$(PortVersion)" />
+  </ItemGroup>
+</Project>
