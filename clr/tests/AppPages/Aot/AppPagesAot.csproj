@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- tests/AppPages with NativeAOT, from the assemblies in KotlinDir. KotlinRoots is what AotRoots wrote for them. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TargetFramework>net11.0</TargetFramework>
+    <PublishAot>true</PublishAot>
+    <RuntimeFrameworkVersion>11.0.1</RuntimeFrameworkVersion>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(KotlinDir)/*.dll" Private="true" />
+    <RdXmlFile Include="$(KotlinRoots)" />
+  </ItemGroup>
+  <Target Name="PinILCompiler" BeforeTargets="ProcessFrameworkReferences">
+    <ItemGroup>
+      <KnownILCompilerPack Condition="'%(TargetFramework)' == '$(TargetFramework)'" ILCompilerPackVersion="$(RuntimeFrameworkVersion)" />
+    </ItemGroup>
+  </Target>
+</Project>

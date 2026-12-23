@@ -19,6 +19,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchSummary
 import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.QueueEvent
 import com.metrolist.shared.ui.player.QueueScreen
 import com.metrolist.shared.ui.player.QueueScreenState
@@ -35,17 +36,17 @@ import com.metrolist.shared.viewmodels.SearchViewModel
 
 /** The app's theme, with the font of the test in place of the system's. */
 @Composable
-private fun Page(font: FontFamily, dark: Boolean = false, content: @Composable () -> Unit) {
+internal fun Page(font: FontFamily, dark: Boolean = false, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null)) {
         MetrolistTheme(darkTheme = dark) {
-            MaterialTheme(MaterialTheme.colorScheme, MaterialTheme.motionScheme, MaterialTheme.shapes, Typography(fontFamily = font)) { Surface { content() } }
+            MaterialTheme(MaterialTheme.colorScheme, MaterialTheme.motionScheme, MaterialTheme.shapes, Typography(fontFamily = font)) { CompositionLocalProvider(LocalPlaybackController provides remember { SilentPlayer {} }) { Surface { content() } } }
         }
     }
 }
 
-private val words = listOf("Amber", "Birch", "Cobalt", "Dune", "Ember", "Fjord", "Gravel", "Harbour", "Iris", "Juniper", "Kestrel", "Lantern")
+internal val words = listOf("Amber", "Birch", "Cobalt", "Dune", "Ember", "Fjord", "Gravel", "Harbour", "Iris", "Juniper", "Kestrel", "Lantern")
 
-private fun song(i: Int) = SongItem(
+internal fun song(i: Int) = SongItem(
     id = "song$i", title = "${words[i % words.size]} ${words[(i * 5 + 3) % words.size]} $i", thumbnail = null,
     artists = listOf(ArtistTiny(name = "Artist ${i % 7}", id = "artist${i % 7}")), album = null, duration = 61L + i * 37, isExplicit = i % 4 == 1,
 )

@@ -1,6 +1,13 @@
 @file:OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
 package apppages
 
+import com.metrolist.shared.db.daos.DatabaseDao
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.state.coreModule
+import com.metrolist.shared.youtube.di.sharedModule
+import org.koin.core.context.startKoin
+import org.koin.dsl.module
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
@@ -63,5 +70,15 @@ fun Scene.play(send: (Input, Long) -> Unit, draw: (Int, Boolean) -> ByteArray?, 
         // Two equal pictures in a row mean that a gesture did nothing or that the frame was chosen badly.
         print("$name frame $frame: ${if (previous?.contentEquals(png) == true) "SAME AS BEFORE" else "new picture"}")
         previous = png
+    }
+}
+
+/** What the app registers when it starts, with a new database in this program's own empty home. */
+fun startApp() {
+    startKoin {
+        modules(coreModule, sharedModule, module {
+            single<MusicDatabase> { getDatabaseBuilder(null).build() }
+            single<DatabaseDao> { get<MusicDatabase>().dao() }
+        })
     }
 }
