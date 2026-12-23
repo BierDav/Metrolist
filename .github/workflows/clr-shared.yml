@@ -124,9 +124,18 @@ jobs:
           DOTKT_LIST_REFUSALS=1 DotKtBir2Cir="$RUNNER_TEMP/bir2cir/bir2cir.dll" eng/build.sh tests/SharedTests || true
           grep -E 'REFUSED|bir2cir: |ilemit: |error ' artifacts/logs/SharedTests.log | grep -vE 'warning|collapse|lowered' | sort -u > artifacts/logs/refusals.txt || true
           cut -c1-600 artifacts/logs/refusals.txt
-          ! grep -q REFUSED artifacts/logs/refusals.txt
+          test ! -s artifacts/logs/refusals.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: refusals
           path: clr/artifacts/logs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: intermediate
+          retention-days: 3
+          path: |
+            clr/artifacts/obj/SharedTests/Release/net10.0/bir
+            clr/artifacts/obj/SharedTests/Release/net10.0/cir
+            clr/artifacts/obj/SharedTests/Release/net10.0/*.rsp
