@@ -1,0 +1,1 @@
+ShazamSignatureGeneratorTest.reusingScratchBuffersPreservesTheFullCaptureFingerprint: by design (tmyt/dotkt#167), String.hashCode() differs in every process; ReplayTest.audioSignature compares the whole signature

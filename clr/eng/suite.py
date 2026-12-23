@@ -31,6 +31,8 @@ def adapted(name, f):
 def where(s): return ["--cwd", s["cwd"]] if "cwd" in s else []
 def generate(name):
     s = SUITES[name]; folder = Path("artifacts/suites") / name; folder.mkdir(parents=True, exist_ok=True)
+    if "generate" in s:
+        subprocess.run([sys.executable, s["generate"]], check=True)
     tests = [str(f) for f in sources(s["tests"], s.get("exclude", []))]
     subprocess.run([sys.executable, "eng/gen-runner.py", folder / "Runner.kt", "allTests", *tests, *[str(f) for f in sources(s.get("bases", []))]], check=True)
     (folder / "Main.kt").write_text("package suite\n\nfun main(args: Array<String>) = runSuite(allTests(), args)\n")
@@ -63,6 +65,8 @@ def jar(coordinates):
 def jvm(name):
     s = SUITES[name]; folder = Path("artifacts/suites") / name; lib = Path(shutil.which("kotlinc")).resolve().parent.parent / "lib"
     jars = [str(lib / j) for j in ("kotlin-test.jar", "kotlin-test-junit.jar")] + [jar(c) for c in ["junit:junit:4.13.2", "org.hamcrest:hamcrest-core:1.3", *s.get("jars", [])]]
+    if "classpath" in s:
+        jars += Path(s["classpath"]).read_text().strip().split(os.pathsep)
     common = [str(f) for f in sources(s["common"], s.get("exclude", []))]
     tests = [str(f) for f in sources(s["tests"], s.get("exclude", []))]
     if s.get("commonTests"): common += tests; tests = []
@@ -72,6 +76,7 @@ def jvm(name):
     argfile = folder / "jvm.args"
     argfile.write_text("\n".join(["-nowarn", "-jvm-target", "21", "-d", str(out), "-cp", ":".join(jars), "-Xmulti-platform", "-Xexpect-actual-classes", "-Xcommon-sources=" + ",".join(common), *plugin, *s.get("options", "").split(), *common, *other]))
     r = subprocess.run(["kotlinc", f"@{argfile}"], capture_output=True, text=True, env={**os.environ, "JAVA_OPTS": "-Xmx3g"})
+    (folder / "jvm.log").write_text(r.stdout + r.stderr)
     if r.returncode: print(f"{name}: kotlinc failed\n" + "\n".join(l for l in (r.stdout + r.stderr).splitlines() if "error:" in l)[:3000]); return False
     print(f"{name} JVM: ", end="", flush=True)
     kotlin = [str(lib / "kotlin-stdlib.jar"), str(lib / "kotlin-reflect.jar")]

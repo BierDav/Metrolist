@@ -24,7 +24,7 @@ eng/fetch-feed.py artifacts/feed && eng/fetch-sources.sh && eng/generate.sh
 (cd jvm && gradle :quackjs:installDist :innertubex:classpath)
 python3 eng/run-tests.py artifacts/InnerTubeXTests-jvm.jsonl --jobs 4 -- eng/java.sh innertubex
 eng/test-clr.sh InnerTubeXTests
-eng/suite.py Settings Immutable Glyphmind     # both sides; needs kotlinc 2.5.0 in the PATH
+eng/suite.py Settings Immutable Glyphmind Shared     # both sides; needs kotlinc 2.5.0 in the PATH
 ```
 
 ## Results
@@ -36,6 +36,7 @@ eng/suite.py Settings Immutable Glyphmind     # both sides; needs kotlinc 2.5.0 
 | glyphmind 63b11fe, the romanizer of the lyrics | 100 pass | 100 pass |
 | multiplatform-settings 1.3.0 | 76 pass | 71 pass, 5 fail because of 71 |
 | kotlinx.collections.immutable 0.5.2 | 208 pass | 201 pass, 7 fail because of 76 and 77 |
+| `Shared`: the app's parsers, models, queue, lyrics, playlist import, audio signature | 122/122 | 121/122, 1 by design: `String.hashCode()` |
 
 ## DotKt bugs met
 
@@ -58,3 +59,8 @@ names one, as `DotKt 70`.
 | 76 `remove` of an entry of another class or of null | the same tests, 6 of them | none |
 | 77 a `var` in a local function | the same tests, 1 of them | none |
 | 78 discarded inline lambda ending in an `if` with a Unit call | QuackJs allocation test via `assertFailsWith` in the test support | store the lambda result |
+
+By design, but the app relies on the opposite: `String.hashCode()` differs in every process (tmyt/dotkt#167). `LyricsRepository.kt` stores such a hash as the key
+of a translation, so on .NET a stored translation is not found after a restart.
+
+`ReplayTest` prints whole parsed pages, queues and signatures; `eng/failures.py` compares that output byte by byte.

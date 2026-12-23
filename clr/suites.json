@@ -114,5 +114,110 @@
     "bases": [
       "external/settings/tests/src/commonMain"
     ]
+  },
+  "Shared": {
+    "generate": "eng/shared-sources.py",
+    "common": [
+      "suites/Shared/common",
+      "artifacts/generated/Shared",
+      "external/glyphmind/src/commonMain/kotlin/meow/nyx/glyphmind/JapaneseCharacters.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/Models.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/VideoType.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/Lyrics.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/PlaylistEditing.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/PlaylistDuration.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/PlaylistPresentation.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/PlaylistSync.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/HomeSectionLayout.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/SelectionReorder.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/RadioQueuePage.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/RepeatMode.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/SystemPlaylists.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/DisplayCount.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeItemParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeResponseParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeJsonDecoder.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeJsonFlags.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeMetadataParsing.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeExplicitBadge.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubePodcastEpisodeParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeAlbumParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubePlaylistParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeSearchParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeRadioParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubePlayerLiveStatus.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubePlaylistMembership.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/PlaylistPage.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/ContinuationPager.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/BrowseContinuationPager.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/musicvideo/MusicVideoMatcher.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/artwork/AnimatedArtworkMediaPlaylist.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/LyricsUtils.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/LrcTiming.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/LyricsEditor.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/MlxBuilder.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/MlxParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/MlxJsonParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/XmlParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/LyprioIntroHeader.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/utils/FormatUtils.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/utils/SearchNormalization.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/playback/MusicQueue.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/playback/QueueSource.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/playback/QueueEnqueue.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/playback/StoredQueueSnapshot.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/playback/opus/WebmOpusDemuxer.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/playback/opus/OpusMp4Remuxer.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/playlistimport/CsvPlaylist.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/playlistimport/UniversalPlaylistParser.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/recognition/ShazamSignatureGenerator.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/model/PlaylistSongSorting.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/LyricsTranslationLanguage.kt",
+      "../shared/src/commonMain/kotlin/com/metrolist/shared/storage/IosDownloadQueue.kt"
+    ],
+    "tests": [
+      "suites/Shared/tests",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/EpisodeBrowseParsingTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/NewPodcastEpisodeParserTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/YouTubeItemParserTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/YouTubeJsonDecoderTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/YouTubeMetadataParsingTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/artwork/AnimatedArtworkMediaPlaylistTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/lyrics/EnhancedLrcPrefixTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/lyrics/LrcConversionTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/lyrics/MlxParserTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/api/lyrics/XmlParserTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/model/PlaylistHeaderTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/playback/opus/WebmOpusTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/playlistimport/PlaylistEmptyJsonTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/playlistimport/PlaylistJsonNullTest.kt",
+      "../shared/src/commonTest/kotlin/com/metrolist/shared/recognition/ShazamSignatureGeneratorTest.kt",
+      "artifacts/generated/SharedTests"
+    ],
+    "clr": [
+      "suites/Shared/clr"
+    ],
+    "jvm": [
+      "../shared/src/jvmSharedMain/kotlin/com/metrolist/shared/utils/SearchNormalization.jvm.kt",
+      "suites/Shared/jvm"
+    ],
+    "projects": [
+      "InnerTubeX/InnerTubeX.ktproj",
+      "support/Text/Text.csproj"
+    ],
+    "packages": [
+      "DotKtX.Serialization.Core",
+      "DotKtX.Serialization.Json",
+      "DotKtX.Coroutines",
+      "DotKtX.AtomicFU",
+      "DotKtX.Io.Ktor.Http",
+      "DotKtX.Io.Ktor.Client"
+    ],
+    "classpath": "artifacts/innertubex-classpath.txt",
+    "jars": [
+      "org.jetbrains.kotlinx:atomicfu-jvm:0.31.0"
+    ],
+    "serialization": true,
+    "options": "-XXLanguage:+UnnamedLocalVariables"
   }
 }
