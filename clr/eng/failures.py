@@ -20,5 +20,7 @@ for n, j in jvm.items():
     if name not in known: print(line); new += 1
 fixed = [n for n in known if n not in found]
 for n in fixed: print(f"{n}: is the same as on the JVM now, take it off the list")
-print(f"{len(jvm)} tests, {len(jvm) - len(found)} the same, {len(found) - new} known differences, {new} new")
-sys.exit(bool(new or fixed))
+both = [n for n in jvm if jvm[n]["result"] != "PASS" and n not in {m for m in jvm if ".".join(m.split(".")[-2:]) in found}]
+if both: print(f"NOT TESTED: {len(both)} fail on the JVM too, e.g. {both[0]}: {(jvm[both[0]]['text'].splitlines() or [''])[0][:200]}")
+print(f"{len(jvm)} tests, {len(jvm) - len(found) - len(both)} pass on both, {len(found) - new} known differences, {new} new")
+sys.exit(bool(new or fixed or len(both) > len(jvm) // 20))

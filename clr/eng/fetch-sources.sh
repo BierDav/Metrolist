@@ -12,4 +12,10 @@ fetch quackjs BierDav/quackjs 810732b292b9ddb6429f3797a3b611fb3f80c256 &
 fetch innertubex BierDav/innertubex fe1f0ffc5670a8c2d3be0e42ec05cc7d2374779c &
 fetch ktor BierDav/ktor fdbd7d1736153aec781a52770ad9653fbd411751 ktor-client &
 fetch kotlinx.coroutines Kotlin/kotlinx.coroutines 8564f65764d3d05893cec026c6e94250e2b23874 kotlinx-coroutines-test &
+# The libraries of suites.json, unchanged; their workarounds are in suites.json.
+fetch settings russhwolf/multiplatform-settings a52f0a160f37b4cf02823968c8dccadb505349f4 &
+fetch immutable Kotlin/kotlinx.collections.immutable 9f961e4dd419dff58ffea164dd41ebba68acc8d6 &
+fetch glyphmind nyxiereal/glyphmind 63b11fe87a417983d52fd268c4b5c95acaf58dee &
 wait
+# glyphmind's tests read the dictionaries from build/dict-packs.
+[[ -d glyphmind/build/dict-packs ]] || (cd glyphmind && python3 scripts/build_packs.py && python3 scripts/build_core_pack.py)

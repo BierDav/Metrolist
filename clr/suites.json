@@ -1,0 +1,118 @@
+{
+  "Glyphmind": {
+    "common": [
+      "external/glyphmind/src/commonMain/kotlin"
+    ],
+    "tests": [
+      "external/glyphmind/src/commonTest/kotlin"
+    ],
+    "packages": [
+      "DotKtX.Coroutines",
+      "DotKtX.Kotlinx.Io",
+      "DotKtX.Kotlinx.Io.Bytestring"
+    ],
+    "projects": [
+      "support/CoroutinesTest/CoroutinesTest.ktproj"
+    ],
+    "jars": [
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.11.0",
+      "org.jetbrains.kotlinx:kotlinx-io-core-jvm:0.9.1",
+      "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.9.1"
+    ],
+    "cwd": "external/glyphmind",
+    "jobs": 1,
+    "adapt": [
+      [
+        "HangulRomanizer.kt",
+        "text\\.getOrNull\\(index\\) in",
+        "(text.getOrNull(index) ?: '\\\\u0000') in"
+      ]
+    ]
+  },
+  "Immutable": {
+    "common": [
+      "external/immutable/core/commonMain/src"
+    ],
+    "tests": [
+      "external/immutable/core/commonTest/src"
+    ],
+    "clr": [
+      "suites/Immutable/clr"
+    ],
+    "jvm": [
+      "external/immutable/core/jvmMain/src",
+      "external/immutable/core/jvmTest/src/testUtilsJvm.kt"
+    ],
+    "commonTests": true,
+    "options": "-XXLanguage:+UnnamedLocalVariables -Xreturn-value-checker=check",
+    "adapt": [
+      [
+        "stress/WrapperGenerator.kt",
+        "ObjectWrapper<K>",
+        "IntWrapper"
+      ],
+      [
+        "stress/WrapperGenerator.kt",
+        "= ObjectWrapper\\(",
+        "= IntWrapper("
+      ],
+      [
+        "stress/WrapperGenerator.kt",
+        "<K: Comparable<K>>",
+        "<Same>"
+      ],
+      [
+        "stress/WrapperGenerator.kt",
+        "\\bK\\b",
+        "Int"
+      ],
+      [
+        "stress/WrapperGenerator.kt",
+        "import tests\\.ObjectWrapper",
+        "import tests.IntWrapper"
+      ],
+      [
+        "commonTest/src/ObjectWrapper.kt",
+        "typealias IntWrapper = ObjectWrapper<Int>",
+        "class IntWrapper(val obj: Int, val hashCode: Int) : Comparable<IntWrapper> {\n    override fun hashCode(): Int = hashCode\n    override fun equals(other: Any?): Boolean = other is IntWrapper && obj == other.obj\n    override fun compareTo(other: IntWrapper): Int = obj.compareTo(other.obj)\n    override fun toString(): String = \"ObjectWrapper($obj, hashCode = $hashCode)\"\n}"
+      ],
+      [
+        "contract/CollectionBehaviors.kt",
+        "propertyFailsWith<IndexOutOfBoundsException>",
+        "propertyFails"
+      ]
+    ]
+  },
+  "Settings": {
+    "common": [
+      "external/settings/multiplatform-settings/src/commonMain",
+      "external/settings/multiplatform-settings-test/src/commonMain",
+      "external/settings/multiplatform-settings-coroutines/src/commonMain",
+      "external/settings/tests/src/commonMain"
+    ],
+    "tests": [
+      "external/settings/multiplatform-settings-test/src/commonTest"
+    ],
+    "clr": [
+      "suites/Settings/clr"
+    ],
+    "jvm": [
+      "suites/Settings/jvm"
+    ],
+    "packages": [
+      "DotKtX.Coroutines"
+    ],
+    "projects": [
+      "support/CoroutinesTest/CoroutinesTest.ktproj"
+    ],
+    "options": "-opt-in=com.russhwolf.settings.ExperimentalSettingsApi -opt-in=com.russhwolf.settings.ExperimentalSettingsImplementation -opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
+    "jars": [
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.11.0"
+    ],
+    "bases": [
+      "external/settings/tests/src/commonMain"
+    ]
+  }
+}

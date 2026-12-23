@@ -109,10 +109,14 @@ fun assertContentEquals(expected: DoubleArray?, actual: DoubleArray?, message: S
 fun assertContentEquals(expected: CharArray?, actual: CharArray?, message: String? = null) = compare(message, expected?.toList(), actual?.toList())
 fun assertContentEquals(expected: BooleanArray?, actual: BooleanArray?, message: String? = null) = compare(message, expected?.toList(), actual?.toList())
 
-inline fun assertFails(block: () -> Unit): Throwable = assertFails(null, block)
-inline fun assertFails(message: String?, block: () -> Unit): Throwable {
+inline fun assertFails(block: () -> Any?): Throwable = assertFails(null, block)
+inline fun assertFails(message: String?, block: () -> Any?): Throwable {
     var caught: Throwable? = null
-    try { block() } catch (e: Throwable) { caught = e }
+    // DotKt 78. Discarding an inlined conditional with a Unit call in one arm emits a stack underflow.
+    try {
+        @Suppress("UNUSED_VARIABLE")
+        val result = block()
+    } catch (e: Throwable) { caught = e }
     if (caught == null) fail("${if (message == null) "" else "$message. "}Expected an exception to be thrown, but was completed successfully.")
     return caught
 }
@@ -120,14 +124,14 @@ inline fun assertFails(message: String?, block: () -> Unit): Throwable {
 internal fun unexpected(message: String?, type: String, caught: Throwable): Nothing =
     throw AssertionError("${if (message == null) "" else "$message. "}Expected an exception of $type to be thrown, but was $caught", caught)
 
-inline fun <reified T : Throwable> assertFailsWith(message: String? = null, block: () -> Unit): T {
+inline fun <reified T : Throwable> assertFailsWith(message: String? = null, block: () -> Any?): T {
     val caught = assertFails(message, block)
     if (caught is T) return caught
     unexpected(message, T::class.toString(), caught)
 }
-fun <T : Throwable> assertFailsWith(exceptionClass: KClass<T>, block: () -> Unit): T = assertFailsWith(exceptionClass, null, block)
+fun <T : Throwable> assertFailsWith(exceptionClass: KClass<T>, block: () -> Any?): T = assertFailsWith(exceptionClass, null, block)
 @Suppress("UNCHECKED_CAST")
-fun <T : Throwable> assertFailsWith(exceptionClass: KClass<T>, message: String?, block: () -> Unit): T {
+fun <T : Throwable> assertFailsWith(exceptionClass: KClass<T>, message: String?, block: () -> Any?): T {
     val caught = assertFails(message, block)
     if (exceptionClass.isInstance(caught)) return caught as T
     unexpected(message, exceptionClass.toString(), caught)

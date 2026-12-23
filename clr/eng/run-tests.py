@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Runs a test program (support/runner) to its end, across crashes and hangs, and writes one JSON line per test.
-    run-tests.py <out.jsonl> [--jobs N] [--only REGEX] -- <command>...
+    run-tests.py <out.jsonl> [--jobs N] [--only REGEX] [--cwd DIR] -- <command>...
 --jobs splits the list over N processes. A test that ends or blocks its process is CRASH or HANG, and the rest go on after it."""
 import json, re, subprocess, sys, threading
 cut = sys.argv.index("--"); opts, command = sys.argv[1:cut], sys.argv[cut + 1:]
 out = opts[0]
 def opt(name, default): return opts[opts.index(name) + 1] if name in opts else default
+cwd = opt("--cwd", None)
 jobs, only, timeout = int(opt("--jobs", "1")), opt("--only", None), opt("--timeout", "60")
 names = {}
-for line in subprocess.run([*command, "--list"], capture_output=True, text=True, timeout=120).stdout.splitlines():
+for line in subprocess.run([*command, "--list"], capture_output=True, text=True, timeout=120, cwd=cwd).stdout.splitlines():
     n, _, name = line.partition(" ")
     if n.isdigit() and (not only or re.search(only, name)): names[int(n)] = name
 if not names: sys.exit("no tests: " + " ".join(command))
@@ -19,7 +20,7 @@ def lane(numbers):
     last = numbers[-1]
     while position < len(numbers):
         process = subprocess.Popen([*command, "--from", str(numbers[position]), "--timeout", timeout, *(["--only", only] if only else [])],
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", cwd=cwd)
         running, noise, done = None, [], False
         for line in process.stdout:
             line = line.rstrip("\n")

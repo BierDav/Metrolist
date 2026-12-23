@@ -1,0 +1,8 @@
+# DotKt bugs, by their number in the bug table.
+ImmutableHashMapTest.builder: 76, entries.remove(null) throws
+ImmutableOrderedMapTest.builder: 76, entries.remove(null) throws
+KT41278Test.persistentOrderedMap: 76, removing an entry of another class throws
+KT41278Test.persistentHashMap: 76, removing an entry of another class throws
+KT41278Test.persistentOrderedMapBuilder: 76, removing an entry of another class throws
+KT41278Test.persistentHashMapBuilder: 76, removing an entry of another class throws
+PersistentOrderedSetBuilderTest.builder cache remains consistent after repeated removals and rebuilds: 77, a reassigned var in a local function

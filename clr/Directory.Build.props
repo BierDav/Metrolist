@@ -6,6 +6,8 @@
     <IsPackable>false</IsPackable>
     <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <!-- DotKt bug 72: sorted(), maxOf, binarySearch and Comparable<String> order strings by the culture. Invariant mode orders them by their characters. -->
+    <InvariantGlobalization Condition="'$(InvariantGlobalization)' == ''">true</InvariantGlobalization>
     <ClrRoot>$(MSBuildThisFileDirectory)</ClrRoot>
     <!-- The forks at the commits that eng/fetch-sources.sh names, or your own clones. -->
     <QuackJsRoot Condition="'$(QuackJsRoot)' == ''">$(ClrRoot)external/quackjs/</QuackJsRoot>

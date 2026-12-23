@@ -11,6 +11,7 @@ it. DotKt has no stable binary interface, so nothing built with another version 
 | `QuackJs`, `InnerTubeX` | the two libraries of YouTube's API, from BierDav/quackjs and BierDav/innertubex, branch `clr/dotkt` |
 | `support` | what has no .NET port: the used part of `kotlin.test`, coroutines-test, ktor's mock engine and encoding plugin; and the test runner |
 | `tests` | the projects' own tests; `known-differences.txt` lists what differs from the JVM and why |
+| `suites.json`, `suites` | libraries that Metrolist uses, with their own tests: sources, workarounds, platform parts and the known differences |
 | `jvm` | the same tests with the same runner on the JVM, a Gradle build of its own |
 | `eng` | scripts, each explained at its top |
 
@@ -23,6 +24,7 @@ eng/fetch-feed.py artifacts/feed && eng/fetch-sources.sh && eng/generate.sh
 (cd jvm && gradle :quackjs:installDist :innertubex:classpath)
 python3 eng/run-tests.py artifacts/InnerTubeXTests-jvm.jsonl --jobs 4 -- eng/java.sh innertubex
 eng/test-clr.sh InnerTubeXTests
+eng/suite.py Settings Immutable Glyphmind     # both sides; needs kotlinc 2.5.0 in the PATH
 ```
 
 ## Results
@@ -31,6 +33,9 @@ eng/test-clr.sh InnerTubeXTests
 |---|---|---|
 | quackjs, with its recorded players | 226 pass | 226 pass |
 | innertubex | 685 pass | 680 pass, 5 known differences |
+| glyphmind 63b11fe, the romanizer of the lyrics | 100 pass | 100 pass |
+| multiplatform-settings 1.3.0 | 76 pass | 71 pass, 5 fail because of 71 |
+| kotlinx.collections.immutable 0.5.2 | 208 pass | 201 pass, 7 fail because of 76 and 77 |
 
 ## DotKt bugs met
 
@@ -43,6 +48,13 @@ names one, as `DotKt 70`.
 | 64 lambda in a `catch` block reads the exception | innertubex `RemotePlayerConfigStore.kt`, `YouTubeCipherService.kt` | a `val` first |
 | 66 object expression in a `for` | innertubex' tests, 14 places | `forEach` |
 | 67 local function, or a reference to a function, in a `for` over a range or a list | tests of both, 11 places | a lambda, or `forEach` |
-| 68 `x in 1..9` with a nullable `x` that is null | quackjs `StringReplace.kt` | every value listed |
+| 68 `x in 1..9` with a nullable `x` that is null | quackjs `StringReplace.kt`; glyphmind `HangulRomanizer.kt` | every value listed; a character in place of null |
 | 69 narrower type for a property from an interface that a base class in another assembly implements | ktor's `MockEngine.kt` | a class in between |
 | 70 `Long` for a `Long?` property of a base class in another assembly: the base class's value is read | innertubex `InnerTube.kt` | the type `Long?` |
+| 71 a reified function hands `Int?` on as a type argument | the settings' listener tests | none |
+| 72 strings are sorted by the culture | glyphmind's dictionary search: 4 tests, without any exception | `InvariantGlobalization` in `Directory.Build.props` |
+| 73 `remove` on an own collection interface with a generic element | the tests of the immutable collections | an element class without type parameter |
+| 74 `is IndexOutOfBoundsException` | the same tests | any exception accepted |
+| 76 `remove` of an entry of another class or of null | the same tests, 6 of them | none |
+| 77 a `var` in a local function | the same tests, 1 of them | none |
+| 78 discarded inline lambda ending in an `if` with a Unit call | QuackJs allocation test via `assertFailsWith` in the test support | store the lambda result |
