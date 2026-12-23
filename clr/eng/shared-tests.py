@@ -26,6 +26,11 @@ CHANGES = [(r'@Volatile\b', '@kotlin.concurrent.Volatile'),
            (r'checkNotNull\(javaClass\.getResource\((".*?")\)\)\.readText\(\)', r'com.metrolist.shared.resourceText(\1)'),
            (r'import org\.junit\.Assert\.', 'import kotlin.test.'), (r'import org\.junit\.Test\b', 'import kotlin.test.Test'),
            (r'\bSystem\.currentTimeMillis\(\)', 'kotlin.time.Clock.System.now().toEpochMilliseconds()'),
+           # String.hashCode() is another number in every .NET process.
+           (r'signature\.hashCode\(\)', 'signature.fold(0) { hash, char -> 31 * hash + char.code }'),
+           # DotKt 62: combine over a list of flows of a value type.
+           (r'combine\(links\.map \{ it\.closedState \}\) \{ closed -> closed\.count \{ !it \} \}',
+            'combine(links.map { link -> flow { link.closedState.collect { emit(if (it) "closed" else "open") } } }) { states -> states.count { it == "open" } }'),
            (r'(?s)\w+::class\.java\s*\.getDeclaredField\(("\w+")\)\s*\.apply \{ isAccessible = true \}\s*\.get\((\w+)\)', r'com.metrolist.shared.field(\2, \1)')]
 def adapted(f):
     text = old = f.read_text()
